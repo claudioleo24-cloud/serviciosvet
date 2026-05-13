@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pauly Vet</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#2EB8B5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pauly Vet">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pri:#2EB8B5;--pri-dk:#1D9A97;--pri-lt:#E0F7F5;
+  --side:#2B1D45;--bg:#F2EFF9;--card:#fff;
+  --txt:#1C1535;--mut:#7B6F92;--bdr:#E0D8EE;
+  --red:#E03870;--yel:#f59e0b;--grn:#3EC99A;--blu:#5B8EC8;
+  --pur:#8B72A8;
+  --sw:240px;--hh:60px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:var(--sw);background:var(--side);color:#f0fdfa;position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100}
+.sb-brand{padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sb-brand h2{font-size:1.1rem;font-weight:700;color:#C4B5E8}
+.sb-brand p{font-size:.72rem;color:#A898CC;margin-top:3px}
+.sb-nav{flex:1;padding:10px 0;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;color:#B0A5C8;font-size:.85rem;transition:.15s;border-left:3px solid transparent}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#E8E0F5}
+.nav-item.active{background:rgba(196,181,232,.18);color:#C4B5E8;border-left-color:#C4B5E8}
+.nav-item i{width:16px;text-align:center;font-size:.9rem}
+.sb-footer{padding:14px 20px;border-top:1px solid rgba(255,255,255,.1);font-size:.72rem;color:#A898CC}
+
+/* MAIN */
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:var(--hh);background:var(--card);border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:50}
+.topbar h1{font-size:1rem;font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.content{flex:1;padding:24px}
+
+/* PAGES */
+.page{display:none}.page.active{display:block}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:22px}
+.stat-card{background:var(--card);border-radius:10px;border:1px solid var(--bdr);padding:18px;display:flex;align-items:center;gap:14px}
+.stat-icon{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.ic-teal{background:#DFF7F5;color:#2EB8B5}.ic-blu{background:#DDE8F5;color:#5B8EC8}
+.ic-yel{background:#fef3c7;color:#f59e0b}.ic-red{background:#FCE4EE;color:#E03870}
+.ic-grn{background:#DDF5EC;color:#3EC99A}.ic-pur{background:#EDE8F5;color:#8B72A8}
+.stat-val{font-size:1.7rem;font-weight:700;line-height:1}
+.stat-lbl{font-size:.75rem;color:var(--mut);margin-top:2px}
+
+/* CARDS */
+.card{background:var(--card);border-radius:10px;border:1px solid var(--bdr);padding:20px;margin-bottom:16px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:.92rem;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--txt)}
+
+/* ALERT ITEMS */
+.alert-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:8px;margin-bottom:8px;border:1px solid}
+.al-red{background:#FCE4EE;border-color:#F4A8C6;color:#8B1A40}
+.al-yel{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.al-grn{background:#DDF5EC;border-color:#A8E8CC;color:#145E40}
+.al-blu{background:#DDE8F5;border-color:#A8C4E8;color:#1A3A6E}
+.alert-item .al-icon{font-size:1rem;margin-top:1px;flex-shrink:0}
+.alert-item .al-body{flex:1}
+.alert-item .al-title{font-weight:600;font-size:.85rem}
+.alert-item .al-sub{font-size:.78rem;margin-top:2px;opacity:.8}
+.alert-item .al-actions{display:flex;gap:6px;margin-top:8px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;font-size:.85rem;font-weight:500;cursor:pointer;border:none;transition:.15s;text-decoration:none;white-space:nowrap}
+.btn-pri{background:var(--pri);color:#fff}.btn-pri:hover{background:var(--pri-dk)}
+.btn-sec{background:var(--bg);color:var(--txt);border:1px solid var(--bdr)}.btn-sec:hover{background:var(--bdr)}
+.btn-dan{background:#FCE4EE;color:var(--red);border:1px solid #F4A8C6}.btn-dan:hover{background:#F9D0E4}
+.btn-wa{background:#25d366;color:#fff}.btn-wa:hover{background:#1da851}
+.btn-em{background:var(--blu);color:#fff}.btn-em:hover{background:#2563eb}
+.btn-gcal{background:#2EB8B5;color:#fff}.btn-gcal:hover{background:#1D9A97}
+.btn-sm{padding:4px 10px;font-size:.78rem}
+.btn-xs{padding:3px 8px;font-size:.75rem}
+.btn-icon{padding:6px 8px}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:.75rem;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;padding:10px 12px;border-bottom:1px solid var(--bdr);background:#EDE8F5}
+td{padding:11px 12px;border-bottom:1px solid var(--bdr);font-size:.85rem}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#F2EFF9;cursor:pointer}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group.full{grid-column:1/-1}
+label{font-size:.78rem;font-weight:500;color:var(--mut)}
+input,select,textarea{padding:8px 11px;border:1px solid var(--bdr);border-radius:7px;font-size:.85rem;color:var(--txt);background:#fff;font-family:inherit;transition:.15s;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(46,184,181,.12)}
+textarea{resize:vertical;min-height:70px}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal-lg{max-width:720px}
+.modal-hd{padding:18px 22px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:1}
+.modal-title{font-size:.95rem;font-weight:600}
+.modal-bd{padding:22px}
+.modal-ft{padding:14px 22px;border-top:1px solid var(--bdr);display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:0;background:#fff}
+.close-btn{background:none;border:none;cursor:pointer;color:var(--mut);font-size:1.1rem;padding:4px 6px;border-radius:4px}
+.close-btn:hover{color:var(--txt);background:var(--bg)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:100px;font-size:.73rem;font-weight:500}
+.bg-teal{background:#DFF7F5;color:#1D9A97}.bg-blu{background:#DDE8F5;color:#2A5F9A}
+.bg-yel{background:#fef3c7;color:#92400e}.bg-red{background:#FCE4EE;color:#8B1A40}
+.bg-gray{background:#EDE8F5;color:#4A3D62}.bg-grn{background:#DDF5EC;color:#145E40}
+.bg-pur{background:#EDE8F5;color:#5B3D8A}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:22px}
+.timeline::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--bdr)}
+.tl-item{position:relative;margin-bottom:18px}
+.tl-dot{position:absolute;left:-18px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--pri);border:2px solid #fff;box-shadow:0 0 0 2px var(--pri)}
+.tl-date{font-size:.75rem;color:var(--mut);margin-bottom:4px;font-weight:500}
+.tl-box{background:#F5F2FA;border:1px solid var(--bdr);border-radius:8px;padding:12px}
+.tl-box h4{font-size:.85rem;font-weight:600;margin-bottom:4px}
+.tl-box p{font-size:.82rem;color:var(--mut);line-height:1.5}
+
+/* PET CARD */
+.pet-card{background:var(--card);border-radius:10px;border:1px solid var(--bdr);padding:14px 16px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.pet-card:hover{border-color:var(--pri);box-shadow:0 0 0 3px rgba(46,184,181,.12)}
+.pet-avatar{width:46px;height:46px;border-radius:10px;background:var(--pri-lt);color:var(--pri);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.pet-meta{flex:1}
+.pet-meta h4{font-size:.9rem;font-weight:600}
+.pet-meta p{font-size:.78rem;color:var(--mut)}
+
+/* BREADCRUMB */
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:.82rem;margin-bottom:18px;color:var(--mut)}
+.breadcrumb a{color:var(--pri);cursor:pointer;text-decoration:none}
+.breadcrumb a:hover{text-decoration:underline}
+
+/* SEARCH */
+.search-wrap{position:relative;flex:1}
+.search-wrap input{padding-left:34px}
+.search-wrap i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:.85rem}
+
+/* INFO GRID */
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.info-item label{display:block;font-size:.73rem;color:var(--mut);margin-bottom:2px;font-weight:500}
+.info-item span{font-size:.88rem;font-weight:500}
+
+/* TABS */
+.tabs{display:flex;border-bottom:2px solid var(--bdr);margin-bottom:18px}
+.tab{padding:9px 18px;cursor:pointer;font-size:.85rem;font-weight:500;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-2px;transition:.15s}
+.tab.active{color:var(--pri);border-bottom-color:var(--pri)}
+.tab-content{display:none}.tab-content.active{display:block}
+
+/* MISC */
+.section-title{font-size:.78rem;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:18px 0 10px}
+.section-title:first-child{margin-top:0}
+.empty{text-align:center;padding:36px 20px;color:var(--mut)}
+.empty i{font-size:2.2rem;display:block;margin-bottom:10px;color:var(--bdr)}
+.empty p{font-size:.85rem}
+.divider{border:none;border-top:1px solid var(--bdr);margin:16px 0}
+.notify-preview{background:#f8fafc;border:1px solid var(--bdr);border-radius:8px;padding:14px;font-size:.82rem;white-space:pre-wrap;margin:10px 0;font-family:monospace;line-height:1.6;max-height:200px;overflow-y:auto}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sub-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bdr)}
+.sub-row:last-child{border-bottom:none}
+.tag-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+/* INCOME */
+.income-total{font-size:1.1rem;font-weight:700;color:var(--grn)}
+.charge-tag{display:inline-flex;align-items:center;gap:4px;background:#DDF5EC;border:1px solid #A8E8CC;color:#145E40;padding:2px 8px;border-radius:6px;font-size:.78rem}
+/* SERVICES TABLE */
+.svc-row{display:grid;grid-template-columns:1fr 130px auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bdr)}
+.svc-row:last-child{border-bottom:none}
+.svc-row-profit{grid-template-columns:1fr 120px 110px auto}
+.profit-pct-wrap{position:relative;display:flex;align-items:center}
+.profit-pct-wrap input{padding-right:26px}
+.profit-pct-wrap::after{content:'%';position:absolute;right:9px;font-size:.8rem;color:var(--mut);pointer-events:none}
+/* BACKUP ZONE */
+.backup-zone{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <h2><i class="fa-solid fa-paw"></i> Pauly Vet</h2>
+    <p id="clinicName">Cargando...</p>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-item active" onclick="navigate('dashboard')"><i class="fa-solid fa-house"></i> Dashboard</div>
+    <div class="nav-item" onclick="navigate('owners')"><i class="fa-solid fa-users"></i> Propietarios</div>
+    <div class="nav-item" onclick="navigate('agenda')"><i class="fa-solid fa-calendar-check"></i> Agenda / Alertas</div>
+    <div class="nav-item" onclick="navigate('settings')"><i class="fa-solid fa-gear"></i> Configuración</div>
+  </nav>
+  <div class="sb-footer">VetCRM v1.0 — Datos locales</div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="topbar">
+    <h1 id="pageTitle">Dashboard</h1>
+    <div class="topbar-right">
+      <span id="syncStatus" title="Estado de sincronización" style="font-size:.78rem;display:flex;align-items:center;gap:5px;color:var(--mut)">
+        <i class="fa-solid fa-cloud" id="syncIcon"></i>
+        <span id="syncText">—</span>
+      </span>
+      <span id="alertBadge" style="display:none" class="badge bg-red"><i class="fa-solid fa-bell"></i> <span id="alertCount">0</span> alertas</span>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="pg-dashboard">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fa-solid fa-triangle-exclamation" style="color:var(--yel)"></i> Alertas Próximas</span>
+            <button class="btn btn-sec btn-sm" onclick="navigate('agenda')">Ver todas</button>
+          </div>
+          <div id="dashAlerts"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fa-solid fa-clock-rotate-left" style="color:var(--pri)"></i> Últimas Consultas</span>
+          </div>
+          <div id="recentConsults"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px;border-color:#F4A8C6">
+        <div class="card-header">
+          <span class="card-title"><i class="fa-solid fa-clock" style="color:var(--red)"></i> Pagos Pendientes del Mes</span>
+          <span id="dashPendingTotal" style="font-size:1rem;font-weight:700;color:var(--red)"></span>
+        </div>
+        <div id="dashPending"></div>
+      </div>
+      <div class="card" style="margin-bottom:16px;border-color:#F4A8C6">
+        <div class="card-header">
+          <span class="card-title"><i class="fa-solid fa-triangle-exclamation" style="color:var(--red)"></i> Pagos Pendientes Históricos</span>
+          <span id="dashPendingHistTotal" style="font-size:1rem;font-weight:700;color:var(--red)"></span>
+        </div>
+        <div id="dashPendingHist"></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header">
+          <span class="card-title"><i class="fa-solid fa-cash-register" style="color:var(--grn)"></i> Ingresos Recientes</span>
+          <span id="dashIncomeTotal" class="income-total"></span>
+        </div>
+        <div id="dashIncome"></div>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-header">
+          <span class="card-title"><i class="fa-solid fa-table-list" style="color:var(--pur)"></i> Resumen Mensual — Ingresos y Ganancia Real</span>
+          <span style="font-size:.75rem;color:var(--mut)">Últimos 12 meses con actividad</span>
+        </div>
+        <div id="monthlyTableWrap"></div>
+      </div>
+    </div>
+
+    <!-- OWNERS LIST -->
+    <div class="page" id="pg-owners">
+      <div class="card">
+        <div class="card-header">
+          <div class="search-wrap" style="max-width:320px">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="ownerSearch" placeholder="Buscar propietario..." oninput="renderOwnersList()">
+          </div>
+          <button class="btn btn-pri" onclick="openOwnerModal()"><i class="fa-solid fa-plus"></i> Nuevo Propietario</button>
+        </div>
+        <div id="ownersList"></div>
+      </div>
+    </div>
+
+    <!-- OWNER DETAIL -->
+    <div class="page" id="pg-owner-detail">
+      <div class="breadcrumb">
+        <a onclick="navigate('owners')"><i class="fa-solid fa-users"></i> Propietarios</a>
+        <i class="fa-solid fa-chevron-right" style="font-size:.65rem"></i>
+        <span id="ownerDetailName">—</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fa-solid fa-user"></i> Datos del Propietario</span>
+            <div class="btn-group">
+              <button class="btn btn-sec btn-sm" onclick="openOwnerModal(currentOwnerId)"><i class="fa-solid fa-pen"></i></button>
+              <button class="btn btn-dan btn-sm" onclick="deleteOwner(currentOwnerId)"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+          <div id="ownerInfo" class="info-grid"></div>
+          <hr class="divider">
+          <div class="btn-group">
+            <button class="btn btn-wa btn-sm" onclick="openNotifyModal(currentOwnerId, null, 'whatsapp')"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+            <button class="btn btn-em btn-sm" onclick="openNotifyModal(currentOwnerId, null, 'email')"><i class="fa-solid fa-envelope"></i> Email</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fa-solid fa-paw"></i> Mascotas</span>
+            <button class="btn btn-pri btn-sm" onclick="openPetModal()"><i class="fa-solid fa-plus"></i> Agregar</button>
+          </div>
+          <div id="petsList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PET DETAIL -->
+    <div class="page" id="pg-pet-detail">
+      <div class="breadcrumb">
+        <a onclick="navigate('owners')"><i class="fa-solid fa-users"></i> Propietarios</a>
+        <i class="fa-solid fa-chevron-right" style="font-size:.65rem"></i>
+        <a onclick="navigate('owner-detail', currentOwnerId)" id="breadOwner">—</a>
+        <i class="fa-solid fa-chevron-right" style="font-size:.65rem"></i>
+        <span id="breadPet">—</span>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header">
+          <span class="card-title"><i class="fa-solid fa-dog"></i> <span id="petDetailName">—</span></span>
+          <div class="btn-group">
+            <button class="btn btn-wa btn-sm" onclick="openNotifyModal(currentOwnerId, currentPetId, 'whatsapp')"><i class="fa-brands fa-whatsapp"></i></button>
+            <button class="btn btn-em btn-sm" onclick="openNotifyModal(currentOwnerId, currentPetId, 'email')"><i class="fa-solid fa-envelope"></i></button>
+            <button class="btn btn-sec btn-sm" onclick="openPetModal(currentPetId)"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-dan btn-sm" onclick="deletePet(currentOwnerId, currentPetId)"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+        <div id="petInfo" class="info-grid"></div>
+        <div id="petNotes" style="margin-top:12px;font-size:.83rem;color:var(--mut)"></div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('consults')">Historial de Consultas</div>
+        <div class="tab" onclick="switchTab('vaccines')">Próximas Vacunas / Recordatorios</div>
+      </div>
+
+      <div class="tab-content active" id="tab-consults">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+          <button class="btn btn-pri btn-sm" onclick="openConsultModal()"><i class="fa-solid fa-plus"></i> Nueva Consulta</button>
+        </div>
+        <div id="consultTimeline" class="timeline"></div>
+      </div>
+
+      <div class="tab-content" id="tab-vaccines">
+        <div id="vaccineSchedule"></div>
+      </div>
+    </div>
+
+    <!-- AGENDA -->
+    <div class="page" id="pg-agenda">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><i class="fa-solid fa-calendar-check" style="color:var(--pri)"></i> Agenda de Vacunas y Recordatorios</span>
+          <select id="agendaFilter" onchange="renderAgenda()" style="width:auto">
+            <option value="30">Próximos 30 días</option>
+            <option value="60">Próximos 60 días</option>
+            <option value="90">Próximos 90 días</option>
+            <option value="365">Próximos 12 meses</option>
+            <option value="0">Todos (incl. vencidos)</option>
+          </select>
+        </div>
+        <div id="agendaList"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="pg-settings">
+      <div style="display:flex;flex-direction:column;gap:16px;max-width:620px">
+
+        <!-- General -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fa-solid fa-gear"></i> General</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Nombre del/la veterinario/a (aparece en recetas)</label>
+              <input type="text" id="cfg-clinicName" placeholder="Dra. Paulina Sepúlveda Céspedes">
+            </div>
+            <div class="form-group full">
+              <label>Nombre de la clínica / marca (aparece en recetas)</label>
+              <input type="text" id="cfg-brandName" placeholder="Pauly Vet">
+            </div>
+            <div class="form-group">
+              <label>RUT (aparece en recetas)</label>
+              <input type="text" id="cfg-rut" placeholder="15.935.901-8">
+            </div>
+            <div class="form-group">
+              <label>Código de país (WhatsApp)</label>
+              <input type="text" id="cfg-countryCode" placeholder="56">
+            </div>
+            <div class="form-group">
+              <label>Teléfono profesional</label>
+              <input type="text" id="cfg-vetPhone" placeholder="+56994734063">
+            </div>
+            <div class="form-group">
+              <label>Email profesional</label>
+              <input type="email" id="cfg-vetEmail" placeholder="paulysepveda@gmail.com">
+            </div>
+            <div class="form-group full">
+              <label>Dirección (pie de receta)</label>
+              <input type="text" id="cfg-vetAddress" placeholder="Enrique Porte Fernández 944">
+            </div>
+            <div class="form-group">
+              <label>Días de anticipación para alertas</label>
+              <input type="number" id="cfg-reminderDays" style="max-width:120px">
+            </div>
+          </div>
+          <div style="margin-top:16px">
+            <button class="btn btn-pri" onclick="saveSettings()"><i class="fa-solid fa-floppy-disk"></i> Guardar configuración</button>
+          </div>
+        </div>
+
+        <!-- Signature -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fa-solid fa-signature"></i> Firma Digital (Recetas)</span>
+          </div>
+          <p style="font-size:.82rem;color:var(--mut);margin-bottom:14px">Sube una imagen de tu firma. Aparecerá sobre el timbre en las recetas impresas.</p>
+          <div style="display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap">
+            <label class="btn btn-sec" style="cursor:pointer">
+              <i class="fa-solid fa-image"></i> Cargar firma (PNG/JPG)
+              <input type="file" id="sig-file" accept="image/*" style="display:none" onchange="loadSignature(event)">
+            </label>
+            <button class="btn btn-sec" onclick="clearSignature()" id="sig-clear-btn" style="display:none"><i class="fa-solid fa-trash"></i> Eliminar firma</button>
+          </div>
+          <div id="sig-preview" style="margin-top:14px;display:none">
+            <div style="font-size:.78rem;color:var(--mut);margin-bottom:6px">Vista previa:</div>
+            <img id="sig-img" style="max-height:90px;max-width:260px;border:1px solid var(--bdr);border-radius:6px;padding:4px;background:#fff">
+          </div>
+        </div>
+
+        <!-- Logo watermark -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fa-solid fa-image"></i> Logo / Sello de Agua (Recetas)</span>
+          </div>
+          <p style="font-size:.82rem;color:var(--mut);margin-bottom:14px">Sube el logo de la clínica. Aparecerá centrado como sello de agua en todas las recetas impresas.</p>
+          <div style="display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap">
+            <label class="btn btn-sec" style="cursor:pointer">
+              <i class="fa-solid fa-image"></i> Cargar logo (PNG/JPG)
+              <input type="file" id="logo-file" accept="image/*" style="display:none" onchange="loadLogo(event)">
+            </label>
+            <button class="btn btn-sec" onclick="clearLogo()" id="logo-clear-btn" style="display:none"><i class="fa-solid fa-trash"></i> Eliminar logo</button>
+          </div>
+          <div id="logo-preview" style="margin-top:14px;display:none">
+            <div style="font-size:.78rem;color:var(--mut);margin-bottom:6px">Vista previa:</div>
+            <img id="logo-img" style="max-height:90px;max-width:260px;border:1px solid var(--bdr);border-radius:6px;padding:4px;background:#fff">
+          </div>
+        </div>
+
+        <!-- Services -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fa-solid fa-receipt"></i> Servicios y Aranceles</span>
+          </div>
+          <p style="font-size:.78rem;color:var(--mut);margin-bottom:14px">Define los servicios y sus precios de referencia. Se podrán seleccionar al registrar cada consulta.</p>
+
+          <!-- Servicios generales -->
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <div style="font-size:.78rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em">Servicios generales</div>
+            <button class="btn btn-sec btn-sm" onclick="addSimpleRow()"><i class="fa-solid fa-plus"></i> Agregar</button>
+          </div>
+          <div class="svc-row svc-row-profit" style="font-size:.72rem;font-weight:600;color:var(--mut);text-transform:uppercase;padding-bottom:4px">
+            <span>Servicio</span><span>Precio ($)</span><span>% Ganancia</span><span></span>
+          </div>
+          <div id="svcList-simples"></div>
+
+          <!-- Vacunas -->
+          <div style="display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px">
+            <div style="font-size:.78rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em">Vacunas</div>
+            <button class="btn btn-sec btn-sm" onclick="addVaccineServiceRow()"><i class="fa-solid fa-plus"></i> Agregar</button>
+          </div>
+          <div class="svc-row svc-row-profit" style="font-size:.72rem;font-weight:600;color:var(--mut);text-transform:uppercase;padding-bottom:4px">
+            <span>Vacuna</span><span>Precio ($)</span><span>% Ganancia</span><span></span>
+          </div>
+          <div id="svcList-vaccines"></div>
+
+          <!-- Fármacos -->
+          <div style="display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px">
+            <div style="font-size:.78rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em">Fármacos</div>
+            <button class="btn btn-sec btn-sm" onclick="addPharmaRow()"><i class="fa-solid fa-plus"></i> Agregar</button>
+          </div>
+          <div class="svc-row svc-row-profit" style="font-size:.72rem;font-weight:600;color:var(--mut);text-transform:uppercase;padding-bottom:4px">
+            <span>Nombre / Descripción</span><span>Precio ($)</span><span>% Ganancia</span><span></span>
+          </div>
+          <div id="svcList-pharmas"></div>
+
+          <!-- Kilometraje -->
+          <div style="display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px">
+            <div style="font-size:.78rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em"><i class="fa-solid fa-car" style="margin-right:4px"></i> Kilometraje</div>
+            <button class="btn btn-sec btn-sm" onclick="addKmRow()"><i class="fa-solid fa-plus"></i> Agregar</button>
+          </div>
+          <div class="svc-row" style="font-size:.72rem;font-weight:600;color:var(--mut);text-transform:uppercase;padding-bottom:4px">
+            <span>Descripción (ej: Hasta 10 km)</span><span>Precio ($)</span><span></span>
+          </div>
+          <div id="svcList-kms"></div>
+
+          <div style="margin-top:16px">
+            <button class="btn btn-pri" onclick="saveServices()"><i class="fa-solid fa-floppy-disk"></i> Guardar servicios</button>
+          </div>
+        </div>
+
+        <!-- Backup / Restore -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fa-solid fa-database"></i> Respaldo de Base de Datos</span>
+          </div>
+          <p style="font-size:.82rem;color:var(--mut);margin-bottom:14px">Exporta todos los datos del CRM a un archivo JSON o carga un respaldo anterior.</p>
+          <div class="backup-zone">
+            <button class="btn btn-pri" onclick="exportDB()"><i class="fa-solid fa-download"></i> Descargar respaldo</button>
+            <label class="btn btn-sec" style="cursor:pointer">
+              <i class="fa-solid fa-upload"></i> Cargar respaldo
+              <input type="file" accept=".json" style="display:none" onchange="importDB(event)">
+            </label>
+          </div>
+          <div id="backupMsg" style="margin-top:10px;font-size:.82rem"></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- ====== MODALS ====== -->
+
+<!-- Owner Modal -->
+<div class="overlay" id="ownerModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-title" id="ownerModalTitle">Nuevo Propietario</span>
+      <button class="close-btn" onclick="closeModal('ownerModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-bd">
+      <input type="hidden" id="om-id">
+      <div class="form-grid">
+        <div class="form-group"><label>Nombre completo *</label><input id="om-name" type="text" placeholder="Paula Arancibia"></div>
+        <div class="form-group"><label>RUT</label><input id="om-rut" type="text" placeholder="12345678-9"></div>
+        <div class="form-group full"><label>Domicilio</label><input id="om-address" type="text" placeholder="Calle 123, depto 4"></div>
+        <div class="form-group"><label>Ciudad</label><input id="om-city" type="text" placeholder="San Esteban"></div>
+        <div class="form-group"><label>Teléfono *</label><input id="om-phone" type="tel" placeholder="912345678"></div>
+        <div class="form-group full"><label>Correo electrónico</label><input id="om-email" type="email" placeholder="correo@gmail.com"></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-sec" onclick="closeModal('ownerModal')">Cancelar</button>
+      <button class="btn btn-pri" onclick="saveOwner()"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pet Modal -->
+<div class="overlay" id="petModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-title" id="petModalTitle">Nueva Mascota</span>
+      <button class="close-btn" onclick="closeModal('petModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-bd">
+      <input type="hidden" id="pm-id">
+      <div class="form-grid">
+        <div class="form-group"><label>Nombre *</label><input id="pm-name" type="text" placeholder="ACHIQ"></div>
+        <div class="form-group"><label>Especie</label>
+          <select id="pm-species">
+            <option value="canino">Canino</option>
+            <option value="felino">Felino</option>
+            <option value="ave">Ave</option>
+            <option value="otro">Otro</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Raza</label><input id="pm-breed" type="text" placeholder="Techel"></div>
+        <div class="form-group"><label>Sexo</label>
+          <select id="pm-sex">
+            <option>Macho entero</option>
+            <option>Hembra entera</option>
+            <option>Macho castrado</option>
+            <option>Hembra castrada</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Fecha de nacimiento</label><input id="pm-dob" type="date"></div>
+        <div class="form-group"><label>Microchip</label><input id="pm-chip" type="text" placeholder="N° microchip o 'No'"></div>
+        <div class="form-group full"><label>Antecedentes / notas</label><textarea id="pm-notes" placeholder="Historial previo, alimentación, alergias..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-sec" onclick="closeModal('petModal')">Cancelar</button>
+      <button class="btn btn-pri" onclick="savePet()"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Consult Modal -->
+<div class="overlay" id="consultModal">
+  <div class="modal modal-lg">
+    <div class="modal-hd">
+      <span class="modal-title" id="consultModalTitle">Nueva Consulta</span>
+      <button class="close-btn" onclick="closeModal('consultModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-bd">
+      <input type="hidden" id="cm-id">
+      <div class="form-grid">
+        <div class="form-group"><label>Fecha *</label><input id="cm-date" type="date"></div>
+        <div class="form-group"><label>Peso (kg)</label><input id="cm-weight" type="number" step="0.1" min="0" placeholder="9.2"></div>
+        <div class="form-group full"><label>Motivo de consulta</label><input id="cm-reason" type="text" placeholder="Control general, vacunación..."></div>
+        <div class="form-group full"><label>Observaciones</label><textarea id="cm-notes" placeholder="Hallazgos clínicos, diagnóstico..."></textarea></div>
+        <div class="form-group full"><label>Tratamiento</label><textarea id="cm-treatment" placeholder="Tratamiento indicado al paciente..."></textarea></div>
+      </div>
+
+      <div class="section-title">Vacunas aplicadas</div>
+      <div id="vaccineEntries"></div>
+      <button class="btn btn-sec btn-sm" style="margin-top:6px" onclick="addVaccineRow()"><i class="fa-solid fa-plus"></i> Agregar vacuna</button>
+
+      <div class="section-title">Desparasitaciones</div>
+      <div id="dewormEntries"></div>
+      <button class="btn btn-sec btn-sm" style="margin-top:6px" onclick="addDewormRow()"><i class="fa-solid fa-plus"></i> Agregar desparasitación</button>
+
+      <div class="section-title">Servicios / Cobros</div>
+      <!-- Panel de vacunas (oculto por defecto) -->
+      <div id="vaccinePricePanel" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px;margin-bottom:10px">
+        <div style="font-size:.82rem;font-weight:600;color:#145E40;margin-bottom:10px"><i class="fa-solid fa-syringe"></i> Seleccionar vacunas aplicadas</div>
+        <div id="vaccinePriceCheckboxes" style="display:flex;flex-direction:column;gap:6px"></div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-pri btn-sm" onclick="addSelectedVaccineCharges()">Agregar seleccionadas</button>
+          <button class="btn btn-sec btn-sm" onclick="document.getElementById('vaccinePricePanel').style.display='none'">Cancelar</button>
+        </div>
+      </div>
+      <div id="chargeEntries"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;flex-wrap:wrap;gap:8px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sec btn-sm" onclick="addChargeRow()"><i class="fa-solid fa-plus"></i> Agregar servicio</button>
+          <button class="btn btn-sec btn-sm" style="color:var(--pri)" onclick="toggleVaccineChargePanel()"><i class="fa-solid fa-syringe"></i> Agregar vacuna</button>
+        </div>
+        <span style="font-size:.85rem;font-weight:700;color:var(--grn)" id="chargeTotal">Total: $0</span>
+      </div>
+
+      <!-- Estado de pago -->
+      <div style="margin-top:12px;padding:11px 14px;background:var(--bg);border-radius:8px;border:1px solid var(--bdr)">
+        <div style="font-size:.75rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px"><i class="fa-solid fa-circle-dollar-to-slot" style="margin-right:4px"></i> Estado de Pago</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.85rem;font-weight:500">
+            <input type="radio" name="payStatus" id="pay-pending" value="pending" onchange="onPayStatusChange()"> Pago Pendiente
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.85rem;font-weight:500">
+            <input type="radio" name="payStatus" id="pay-done" value="done" onchange="onPayStatusChange()"> Pago Realizado
+          </label>
+          <div id="payMethodWrap" style="display:none;align-items:center;gap:6px;flex-wrap:wrap">
+            <label style="font-size:.78rem;color:var(--mut);font-weight:500">Método:</label>
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:.85rem">
+              <input type="radio" name="payMethod" id="pay-cash" value="cash" onchange="onPayMethodChange()"> Efectivo
+            </label>
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:.85rem">
+              <input type="radio" name="payMethod" id="pay-transfer" value="transfer" onchange="onPayMethodChange()"> Transferencia
+            </label>
+          </div>
+          <div id="payBankWrap" style="display:none;width:100%;margin-top:8px;padding:8px 12px;background:#DDE8F5;border-radius:7px;border:1px solid #A8C4E8">
+            <div style="font-size:.75rem;font-weight:700;color:var(--blu);text-transform:uppercase;letter-spacing:.04em;margin-bottom:7px"><i class="fa-solid fa-building-columns" style="margin-right:4px"></i> Banco</div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap">
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:.85rem">
+                <input type="radio" name="payBank" id="bank-santander" value="Santander"> Santander
+              </label>
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:.85rem">
+                <input type="radio" name="payBank" id="bank-tempo" value="Tempo"> Tempo
+              </label>
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:.85rem">
+                <input type="radio" name="payBank" id="bank-chile" value="Chile"> Chile
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div class="section-title" style="margin:0"><i class="fa-solid fa-file-prescription" style="color:var(--pri)"></i> Recetas Médicas</div>
+        <button class="btn btn-pri btn-sm" onclick="addRecipeEntry()"><i class="fa-solid fa-plus"></i> Nueva Receta</button>
+      </div>
+      <div id="recipesList"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-sec" onclick="closeModal('consultModal')">Cancelar</button>
+      <button class="btn btn-pri" onclick="saveConsult()"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notify Modal -->
+<div class="overlay" id="notifyModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-title" id="notifyTitle">Enviar Recordatorio</span>
+      <button class="close-btn" onclick="closeModal('notifyModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-bd">
+      <div class="form-group" style="margin-bottom:12px">
+        <label>Para</label>
+        <input id="nt-to" type="text" readonly style="background:#f8fafc">
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>Asunto (email)</label>
+        <input id="nt-subject" type="text">
+      </div>
+      <div class="form-group" style="margin-bottom:8px">
+        <label>Mensaje</label>
+        <textarea id="nt-body" style="min-height:160px"></textarea>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-sec" onclick="closeModal('notifyModal')">Cancelar</button>
+      <button class="btn btn-wa" id="ntWaBtn"><i class="fa-brands fa-whatsapp"></i> Enviar WhatsApp</button>
+      <button class="btn btn-em" id="ntEmBtn"><i class="fa-solid fa-envelope"></i> Enviar Email</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== SUPABASE CONFIG ==========
+// Pega aquí tu URL y clave anon de Supabase (Settings → API)
+const SB_URL = 'https://uznllgeinerltjyxcbcw.supabase.co';
+const SB_KEY = 'sb_publishable_TEvwbjae3mWdiGzebYYeWA_EkRIidvc';
+const sbClient = (SB_URL.startsWith('https://') && typeof supabase !== 'undefined')
+  ? supabase.createClient(SB_URL, SB_KEY)
+  : null;
+
+// ========== SYNC STATUS ==========
+function setSyncStatus(state) {
+  const icon = document.getElementById('syncIcon');
+  const text = document.getElementById('syncText');
+  if (!icon) return;
+  const map = {
+    syncing: { color:'var(--yel)', cls:'fa-cloud-arrow-up', txt:'Guardando…' },
+    ok:      { color:'var(--grn)', cls:'fa-cloud',          txt:'Sincronizado' },
+    error:   { color:'var(--red)', cls:'fa-cloud-xmark',    txt:'Sin conexión' },
+    offline: { color:'var(--mut)', cls:'fa-cloud',          txt:'Sin conexión' },
+    local:   { color:'var(--mut)', cls:'fa-database',       txt:'Solo local'   },
+  };
+  const s = map[state] || map.local;
+  icon.className = `fa-solid ${s.cls}`;
+  icon.style.color = s.color;
+  text.textContent = s.txt;
+}
+
+// ========== DATA ==========
+const SK = 'vetcrm_v2';
+let db;
+
+function defaultServices() {
+  return {
+    simples: [
+      { id: uid(), name: 'Consulta', price: 0 },
+      { id: uid(), name: 'Inyectables hasta 25 kilos', price: 0 },
+      { id: uid(), name: 'Desparasitación interna hasta los 10 kilos', price: 0 },
+      { id: uid(), name: 'Procedimiento / cirugía', price: 0 },
+      { id: uid(), name: 'Otros', price: 0 },
+    ],
+    vaccines: [
+      { name: 'Séxtuple/Óctuple', price: 0 },
+      { name: 'VAR', price: 0 },
+      { name: 'B Oral/KC', price: 0 },
+      { name: 'Triple Felina', price: 0 },
+      { name: 'Leucemia Felina', price: 0 },
+    ],
+    pharmas: [],
+    kms: [
+      { id: uid(), name: 'Hasta 10 km', price: 0 },
+      { id: uid(), name: '10 - 20 km', price: 0 },
+      { id: uid(), name: 'Más de 20 km', price: 0 },
+    ]
+  };
+}
+
+function initDB() {
+  db = {
+    settings: { clinicName: '', brandName: '', rut: '', vetPhone: '', vetEmail: '', vetAddress: '', countryCode: '56', reminderDays: 30, signatureBase64: '', logoBase64: '', services: defaultServices() },
+    owners: [],
+    dismissedAlerts: []
+  };
+}
+
+function save() {
+  if (!sbClient) { setSyncStatus('local'); return; }
+  setSyncStatus('syncing');
+  clearTimeout(_sbUploadTimer);
+  _sbUploadTimer = setTimeout(async () => {
+    try {
+      const blob = new Blob([JSON.stringify(db)], { type: 'application/json' });
+      const { error } = await sbClient.storage
+        .from('vetcrm')
+        .upload('data.json', blob, { upsert: true, contentType: 'application/json' });
+      setSyncStatus(error ? 'error' : 'ok');
+    } catch(e) { setSyncStatus('error'); }
+  }, 1500);
+}
+let _sbUploadTimer = null;
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function fmtDate(d) { if (!d) return '—'; const p = d.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; }
+function today() { return new Date().toISOString().slice(0, 10); }
+function daysUntil(d) { return Math.ceil((new Date(d) - new Date(today())) / 86400000); }
+
+function getOwner(id) { return db.owners.find(o => o.id === id); }
+function getPet(ownerId, petId) { return getOwner(ownerId)?.pets.find(p => p.id === petId); }
+
+// ========== NAVIGATION ==========
+let currentOwnerId = null, currentPetId = null;
+const pages = { dashboard: 'pg-dashboard', owners: 'pg-owners', 'owner-detail': 'pg-owner-detail', 'pet-detail': 'pg-pet-detail', agenda: 'pg-agenda', settings: 'pg-settings' };
+const titles = { dashboard: 'Dashboard', owners: 'Propietarios', 'owner-detail': 'Ficha Propietario', 'pet-detail': 'Ficha Mascota', agenda: 'Agenda / Alertas', settings: 'Configuración' };
+
+function navigate(page, id1, id2) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(pages[page])?.classList.add('active');
+  document.getElementById('pageTitle').textContent = titles[page] || page;
+  const navMap = { dashboard: 0, owners: 1, 'owner-detail': 1, 'pet-detail': 1, agenda: 2, settings: 3 };
+  document.querySelectorAll('.nav-item')[navMap[page] ?? 0]?.classList.add('active');
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'owners') renderOwnersList();
+  if (page === 'owner-detail') { currentOwnerId = id1; renderOwnerDetail(); }
+  if (page === 'pet-detail') { currentOwnerId = id1; currentPetId = id2; renderPetDetail(); }
+  if (page === 'agenda') renderAgenda();
+  if (page === 'settings') loadSettings();
+}
+
+// ========== ALERTS HELPERS ==========
+function alertKey(petId, kind, name, nextDate) {
+  return `${petId}:${kind}:${name}:${nextDate}`;
+}
+
+function dismissAlert(petId, kind, name, nextDate) {
+  if (!db.dismissedAlerts) db.dismissedAlerts = [];
+  const key = alertKey(petId, kind, name, nextDate);
+  if (!db.dismissedAlerts.includes(key)) db.dismissedAlerts.push(key);
+  save();
+  renderAgenda();
+}
+
+function getAlerts(days) {
+  const dismissed = new Set(db.dismissedAlerts || []);
+  const alerts = [];
+  const cutoff = days > 0 ? days : 99999;
+  db.owners.forEach(owner => {
+    owner.pets.forEach(pet => {
+      const schedule = getPetSchedule(pet);
+      schedule.forEach(item => {
+        const d = daysUntil(item.nextDate);
+        if ((days === 0 || d <= cutoff) && d >= -90) {
+          const key = alertKey(pet.id, item.kind, item.name, item.nextDate);
+          if (!dismissed.has(key)) alerts.push({ owner, pet, item, days: d });
+        }
+      });
+    });
+  });
+  return alerts.sort((a, b) => a.days - b.days);
+}
+
+function getPetSchedule(pet) {
+  const latest = {};
+  pet.consultations.forEach(c => {
+    [...c.vaccines.map(v => ({ ...v, kind: 'Vacuna' })),
+     ...c.dewormings.map(d => ({ ...d, kind: 'Desparasitación' }))].forEach(item => {
+      if (item.nextDate) {
+        const key = item.kind + ':' + item.name;
+        if (!latest[key] || item.nextDate > latest[key].nextDate) latest[key] = item;
+      }
+    });
+  });
+  return Object.values(latest);
+}
+
+function alertClass(days) {
+  if (days < 0) return 'al-red';
+  if (days <= 7) return 'al-red';
+  if (days <= 30) return 'al-yel';
+  return 'al-grn';
+}
+function alertIcon(days) {
+  if (days < 0) return 'fa-circle-exclamation';
+  if (days <= 7) return 'fa-triangle-exclamation';
+  if (days <= 30) return 'fa-bell';
+  return 'fa-circle-check';
+}
+function alertLabel(days) {
+  if (days < 0) return `Vencido hace ${Math.abs(days)} días`;
+  if (days === 0) return 'Vence hoy';
+  if (days === 1) return 'Vence mañana';
+  return `En ${days} días`;
+}
+
+// ========== INCOME HELPERS ==========
+function fmtMoney(n) { return '$' + Math.round(n || 0).toLocaleString('es-CL'); }
+
+function getAllChargedConsults() {
+  const result = [];
+  db.owners.forEach(o => o.pets.forEach(p => p.consultations.forEach(c => {
+    if (c.charges && c.charges.length > 0) result.push({ o, p, c });
+  })));
+  return result.sort((a, b) => b.c.date.localeCompare(a.c.date));
+}
+
+function consultTotal(charges) {
+  return (charges || []).reduce((s, ch) => s + (parseFloat(ch.price) || 0) * (parseInt(ch.qty) || 1), 0);
+}
+
+// ========== DASHBOARD ==========
+function renderDashboard() {
+  const totalOwners = db.owners.length;
+  const totalPets = db.owners.reduce((a, o) => a + o.pets.length, 0);
+  const alerts30 = getAlerts(30);
+  const overdue = alerts30.filter(a => a.days < 0).length;
+  const totalConsults = db.owners.reduce((a, o) => a + o.pets.reduce((b, p) => b + p.consultations.length, 0), 0);
+
+  // Income
+  const todayStr = today();
+  const monthStr = todayStr.slice(0, 7);
+  let incomeTotal = 0, incomeMonth = 0, incomeToday = 0;
+  db.owners.forEach(o => o.pets.forEach(p => p.consultations.forEach(c => {
+    const amt = consultTotal(c.charges);
+    incomeTotal += amt;
+    if (c.date && c.date.startsWith(monthStr)) incomeMonth += amt;
+    if (c.date === todayStr) incomeToday += amt;
+  })));
+
+  // Ganancia real (basada en % de utilidad por servicio)
+  const profitMap = buildProfitMap();
+  let realProfit = 0;
+  db.owners.forEach(o => o.pets.forEach(p => p.consultations.forEach(c => {
+    (c.charges || []).forEach(ch => {
+      const pct = profitMap[ch.name] || 0;
+      if (pct > 0) realProfit += (ch.price || 0) * (ch.qty || 1) * pct / 100;
+    });
+  })));
+
+  document.getElementById('alertBadge').style.display = (alerts30.length > 0) ? '' : 'none';
+  document.getElementById('alertCount').textContent = alerts30.length;
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-icon ic-teal"><i class="fa-solid fa-users"></i></div><div><div class="stat-val">${totalOwners}</div><div class="stat-lbl">Propietarios</div></div></div>
+    <div class="stat-card"><div class="stat-icon ic-blu"><i class="fa-solid fa-paw"></i></div><div><div class="stat-val">${totalPets}</div><div class="stat-lbl">Mascotas</div></div></div>
+    <div class="stat-card"><div class="stat-icon ic-grn"><i class="fa-solid fa-stethoscope"></i></div><div><div class="stat-val">${totalConsults}</div><div class="stat-lbl">Consultas</div></div></div>
+    <div class="stat-card"><div class="stat-icon ic-${overdue > 0 ? 'red' : 'yel'}"><i class="fa-solid fa-bell"></i></div><div><div class="stat-val">${alerts30.length}</div><div class="stat-lbl">Alertas 30 días</div></div></div>
+    <div class="stat-card"><div class="stat-icon ic-grn"><i class="fa-solid fa-coins"></i></div><div><div class="stat-val" style="font-size:1.2rem">${fmtMoney(incomeToday)}</div><div class="stat-lbl">Ingresos hoy</div></div></div>
+    <div class="stat-card"><div class="stat-icon ic-grn"><i class="fa-solid fa-chart-line"></i></div><div><div class="stat-val" style="font-size:1.2rem">${fmtMoney(incomeMonth)}</div><div class="stat-lbl">Ingresos este mes</div></div></div>
+    <div class="stat-card"><div class="stat-icon ic-grn"><i class="fa-solid fa-sack-dollar"></i></div><div><div class="stat-val" style="font-size:1.2rem">${fmtMoney(incomeTotal)}</div><div class="stat-lbl">Ingresos totales</div></div></div>
+    <div class="stat-card" style="border-color:#C4A8E8;background:linear-gradient(135deg,#F5F0FF,#EDE8F5)"><div class="stat-icon ic-pur"><i class="fa-solid fa-arrow-trend-up"></i></div><div><div class="stat-val" style="font-size:1.2rem;color:var(--pur)">${fmtMoney(realProfit)}</div><div class="stat-lbl" style="color:var(--pur);font-weight:600">Ganancia Real</div></div></div>
+  `;
+
+  // Pagos pendientes del mes
+  const pendingList = [];
+  db.owners.forEach(o => o.pets.forEach(p => p.consultations.forEach(c => {
+    if (!c.date || !c.date.startsWith(monthStr)) return;
+    const total = consultTotal(c.charges);
+    if (total <= 0) return;
+    if (c.payStatus === 'done') return;
+    pendingList.push({ o, p, c, total });
+  })));
+  pendingList.sort((a, b) => b.c.date.localeCompare(a.c.date));
+  const pendingTotal = pendingList.reduce((s, x) => s + x.total, 0);
+
+  document.getElementById('dashPendingTotal').textContent = pendingList.length
+    ? `${pendingList.length} pendiente${pendingList.length !== 1 ? 's' : ''} · ${fmtMoney(pendingTotal)}`
+    : '';
+
+  const dashPending = document.getElementById('dashPending');
+  if (pendingList.length === 0) {
+    dashPending.innerHTML = '<div class="empty"><i class="fa-solid fa-circle-check" style="color:var(--grn)"></i><p style="color:var(--grn)">Sin pagos pendientes este mes</p></div>';
+  } else {
+    dashPending.innerHTML = pendingList.map(({ o, p, c }) => {
+      const tot = consultTotal(c.charges);
+      const tags = (c.charges || []).map(ch => `<span class="charge-tag">${ch.name} ×${ch.qty||1} ${fmtMoney((ch.price||0)*(ch.qty||1))}</span>`).join('');
+      return `<div class="sub-row" style="cursor:pointer;flex-wrap:wrap;gap:6px;border-left:3px solid var(--red);padding-left:10px" onclick="navigate('pet-detail','${o.id}','${p.id}')">
+        <div style="flex:1;min-width:180px">
+          <div style="font-size:.85rem;font-weight:600">${p.name} <span style="font-weight:400;color:var(--mut)">— ${o.name}</span></div>
+          ${tags ? `<div class="tag-list" style="margin-top:4px">${tags}</div>` : ''}
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-weight:700;color:var(--red)">${fmtMoney(tot)}</div>
+          <div style="font-size:.75rem;color:var(--mut)">${fmtDate(c.date)}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Pagos pendientes históricos (todos, no solo el mes)
+  const pendingHistList = [];
+  db.owners.forEach(o => o.pets.forEach(p => p.consultations.forEach(c => {
+    const total = consultTotal(c.charges);
+    if (total <= 0) return;
+    if (c.payStatus === 'done') return;
+    pendingHistList.push({ o, p, c, total });
+  })));
+  pendingHistList.sort((a, b) => a.c.date.localeCompare(b.c.date));
+  const pendingHistTotal = pendingHistList.reduce((s, x) => s + x.total, 0);
+
+  document.getElementById('dashPendingHistTotal').textContent = pendingHistList.length
+    ? `${pendingHistList.length} pendiente${pendingHistList.length !== 1 ? 's' : ''} · ${fmtMoney(pendingHistTotal)}`
+    : '';
+
+  const dashPendingHist = document.getElementById('dashPendingHist');
+  if (pendingHistList.length === 0) {
+    dashPendingHist.innerHTML = '<div class="empty"><i class="fa-solid fa-circle-check" style="color:var(--grn)"></i><p style="color:var(--grn)">Sin pagos pendientes</p></div>';
+  } else {
+    dashPendingHist.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Mascota</th>
+            <th>Propietario</th>
+            <th>Servicios</th>
+            <th style="text-align:right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${pendingHistList.map(({ o, p, c }) => {
+            const tot = consultTotal(c.charges);
+            const svcs = (c.charges || []).map(ch => `${ch.name}${ch.qty > 1 ? ' ×'+ch.qty : ''}`).join(', ') || '—';
+            return `<tr style="cursor:pointer" onclick="navigate('pet-detail','${o.id}','${p.id}')">
+              <td style="white-space:nowrap;color:var(--red);font-weight:600">${fmtDate(c.date)}</td>
+              <td style="font-weight:500">${p.name}</td>
+              <td style="color:var(--mut)">${o.name}</td>
+              <td style="font-size:.8rem;color:var(--mut);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${svcs}</td>
+              <td style="text-align:right;font-weight:700;color:var(--red);white-space:nowrap">${fmtMoney(tot)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+        <tfoot>
+          <tr style="background:#FCE4EE">
+            <td colspan="4" style="font-weight:700;font-size:.85rem">TOTAL PENDIENTE</td>
+            <td style="text-align:right;font-weight:700;color:var(--red)">${fmtMoney(pendingHistTotal)}</td>
+          </tr>
+        </tfoot>
+      </table>`;
+  }
+
+  // Income panel
+  const charged = getAllChargedConsults();
+  document.getElementById('dashIncomeTotal').textContent = `Total: ${fmtMoney(incomeTotal)}`;
+  const dashIncome = document.getElementById('dashIncome');
+  if (charged.length === 0) {
+    dashIncome.innerHTML = '<div class="empty"><i class="fa-solid fa-receipt"></i><p>Sin ingresos registrados aún. Agrega servicios al guardar una consulta.</p></div>';
+  } else {
+    dashIncome.innerHTML = charged.slice(0, 8).map(({ o, p, c }) => {
+      const total = consultTotal(c.charges);
+      const tags = c.charges.map(ch => `<span class="charge-tag">${ch.name} ×${ch.qty||1} ${fmtMoney((ch.price||0)*(ch.qty||1))}</span>`).join('');
+      return `<div class="sub-row" style="cursor:pointer;flex-wrap:wrap;gap:6px" onclick="navigate('pet-detail','${o.id}','${p.id}')">
+        <div style="flex:1;min-width:200px">
+          <div style="font-size:.85rem;font-weight:600">${p.name} <span style="font-weight:400;color:var(--mut)">— ${o.name}</span></div>
+          <div class="tag-list" style="margin-top:4px">${tags}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-weight:700;color:var(--grn)">${fmtMoney(total)}</div>
+          <div style="font-size:.75rem;color:var(--mut)">${fmtDate(c.date)}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  const dashAlerts = document.getElementById('dashAlerts');
+  if (alerts30.length === 0) {
+    dashAlerts.innerHTML = '<div class="empty"><i class="fa-solid fa-circle-check"></i><p>Sin alertas pendientes</p></div>';
+  } else {
+    dashAlerts.innerHTML = alerts30.slice(0, 5).map(a => `
+      <div class="alert-item ${alertClass(a.days)}">
+        <i class="fa-solid ${alertIcon(a.days)} al-icon"></i>
+        <div class="al-body">
+          <div class="al-title">${a.pet.name} — ${a.item.kind}: ${a.item.name}</div>
+          <div class="al-sub">${a.owner.name} · ${alertLabel(a.days)} (${fmtDate(a.item.nextDate)})</div>
+          <div class="al-actions">
+            <button class="btn btn-wa btn-xs" onclick="openNotifyModal('${a.owner.id}','${a.pet.id}','whatsapp')"><i class="fa-brands fa-whatsapp"></i> WA</button>
+            <button class="btn btn-em btn-xs" onclick="openNotifyModal('${a.owner.id}','${a.pet.id}','email')"><i class="fa-solid fa-envelope"></i> Email</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  const allConsults = [];
+  db.owners.forEach(o => o.pets.forEach(p => p.consultations.forEach(c => allConsults.push({ o, p, c }))));
+  allConsults.sort((a, b) => b.c.date.localeCompare(a.c.date));
+  const recent = document.getElementById('recentConsults');
+  if (allConsults.length === 0) {
+    recent.innerHTML = '<div class="empty"><i class="fa-solid fa-file-medical"></i><p>Sin consultas registradas</p></div>';
+  } else {
+    recent.innerHTML = allConsults.slice(0, 5).map(({ o, p, c }) => `
+      <div class="sub-row" style="cursor:pointer" onclick="navigate('pet-detail','${o.id}','${p.id}')">
+        <div>
+          <div style="font-size:.85rem;font-weight:600">${p.name} <span style="font-weight:400;color:var(--mut)">— ${o.name}</span></div>
+          <div style="font-size:.75rem;color:var(--mut)">${c.reason || 'Sin motivo especificado'}</div>
+        </div>
+        <div style="font-size:.75rem;color:var(--mut);white-space:nowrap">${fmtDate(c.date)}</div>
+      </div>
+    `).join('');
+  }
+
+  // Gráfico mensual
+  renderMonthlyChart();
+}
+
+// ========== OWNERS ==========
+function renderOwnersList() {
+  const q = (document.getElementById('ownerSearch')?.value || '').toLowerCase();
+  const filtered = db.owners.filter(o =>
+    o.name.toLowerCase().includes(q) || o.city.toLowerCase().includes(q) || o.phone.includes(q)
+  );
+  const el = document.getElementById('ownersList');
+  if (filtered.length === 0) {
+    el.innerHTML = '<div class="empty"><i class="fa-solid fa-users"></i><p>No se encontraron propietarios</p></div>';
+    return;
+  }
+  el.innerHTML = `<table><thead><tr><th>Propietario</th><th>Ciudad</th><th>Teléfono</th><th>Mascotas</th><th>Acciones</th></tr></thead><tbody>
+    ${filtered.map(o => `
+      <tr onclick="navigate('owner-detail','${o.id}')">
+        <td><strong>${o.name}</strong><br><span style="font-size:.75rem;color:var(--mut)">${o.email || '—'}</span></td>
+        <td>${o.city || '—'}</td>
+        <td>${o.phone || '—'}</td>
+        <td><span class="badge bg-teal">${o.pets.length} mascota${o.pets.length !== 1 ? 's' : ''}</span></td>
+        <td onclick="event.stopPropagation()">
+          <div class="btn-group">
+            <button class="btn btn-wa btn-xs" onclick="openNotifyModal('${o.id}',null,'whatsapp')"><i class="fa-brands fa-whatsapp"></i></button>
+            <button class="btn btn-em btn-xs" onclick="openNotifyModal('${o.id}',null,'email')"><i class="fa-solid fa-envelope"></i></button>
+            <button class="btn btn-sec btn-xs" onclick="openOwnerModal('${o.id}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-dan btn-xs" onclick="deleteOwner('${o.id}')"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>
+    `).join('')}
+  </tbody></table>`;
+}
+
+// ========== OWNER DETAIL ==========
+function renderOwnerDetail() {
+  const o = getOwner(currentOwnerId);
+  if (!o) return;
+  document.getElementById('ownerDetailName').textContent = o.name;
+  document.getElementById('ownerInfo').innerHTML = `
+    <div class="info-item"><label>Nombre</label><span>${o.name}</span></div>
+    <div class="info-item"><label>RUT</label><span>${o.rut || '—'}</span></div>
+    <div class="info-item"><label>Domicilio</label><span>${o.address || '—'}</span></div>
+    <div class="info-item"><label>Ciudad</label><span>${o.city || '—'}</span></div>
+    <div class="info-item"><label>Teléfono</label><span>${o.phone || '—'}</span></div>
+    <div class="info-item"><label>Email</label><span>${o.email || '—'}</span></div>
+  `;
+  const pl = document.getElementById('petsList');
+  if (o.pets.length === 0) {
+    pl.innerHTML = '<div class="empty"><i class="fa-solid fa-paw"></i><p>Sin mascotas registradas</p></div>';
+  } else {
+    pl.innerHTML = o.pets.map(p => {
+      const sched = getPetSchedule(p);
+      const urgentCount = sched.filter(s => daysUntil(s.nextDate) <= 30).length;
+      const icon = p.species === 'felino' ? '🐱' : p.species === 'ave' ? '🐦' : '🐶';
+      return `
+        <div class="pet-card" onclick="navigate('pet-detail','${o.id}','${p.id}')">
+          <div class="pet-avatar">${icon}</div>
+          <div class="pet-meta">
+            <h4>${p.name} ${urgentCount > 0 ? `<span class="badge bg-yel" style="font-size:.7rem">${urgentCount} alerta${urgentCount>1?'s':''}</span>` : ''}</h4>
+            <p>${p.breed || p.species} · ${p.sex} · ${p.dob ? calcAge(p.dob) : 'edad desconocida'}</p>
+          </div>
+          <i class="fa-solid fa-chevron-right" style="color:var(--mut);font-size:.8rem"></i>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function calcAge(dob) {
+  const diff = (new Date() - new Date(dob)) / (365.25 * 86400000);
+  if (diff < 1) return `${Math.floor(diff * 12)} meses`;
+  return `${Math.floor(diff)} año${Math.floor(diff) !== 1 ? 's' : ''}`;
+}
+
+// ========== PET DETAIL ==========
+function renderPetDetail() {
+  const o = getOwner(currentOwnerId);
+  const p = getPet(currentOwnerId, currentPetId);
+  if (!p || !o) return;
+  document.getElementById('petDetailName').textContent = p.name;
+  document.getElementById('breadOwner').textContent = o.name;
+  document.getElementById('breadPet').textContent = p.name;
+  document.getElementById('petInfo').innerHTML = `
+    <div class="info-item"><label>Especie</label><span>${p.species}</span></div>
+    <div class="info-item"><label>Raza</label><span>${p.breed || '—'}</span></div>
+    <div class="info-item"><label>Sexo</label><span>${p.sex}</span></div>
+    <div class="info-item"><label>Fecha nacimiento</label><span>${fmtDate(p.dob)}</span></div>
+    <div class="info-item"><label>Edad</label><span>${p.dob ? calcAge(p.dob) : '—'}</span></div>
+    <div class="info-item"><label>Microchip</label><span>${p.microchip || 'No'}</span></div>
+  `;
+  document.getElementById('petNotes').innerHTML = p.notes ? `<strong>Antecedentes:</strong> ${p.notes}` : '';
+  renderConsultTimeline(p);
+  renderVaccineSchedule(p);
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', (i === 0 && tab === 'consults') || (i === 1 && tab === 'vaccines')));
+  document.getElementById('tab-consults').classList.toggle('active', tab === 'consults');
+  document.getElementById('tab-vaccines').classList.toggle('active', tab === 'vaccines');
+}
+
+function renderConsultTimeline(pet) {
+  const tl = document.getElementById('consultTimeline');
+  const sorted = [...pet.consultations].sort((a, b) => b.date.localeCompare(a.date));
+  if (sorted.length === 0) {
+    tl.innerHTML = '<div class="empty" style="padding:24px 0"><i class="fa-solid fa-file-medical"></i><p>Sin consultas registradas</p></div>';
+    return;
+  }
+  tl.innerHTML = sorted.map(c => {
+    const vaxTags = c.vaccines.map(v => `<span class="badge bg-teal">${v.name}</span>`).join('');
+    const dewTags = c.dewormings.map(d => `<span class="badge bg-blu">${d.name}${d.product ? ' – ' + d.product : ''}</span>`).join('');
+    const nextVax = c.vaccines.filter(v => v.nextDate).map(v => `<span class="badge bg-yel">Prox. ${v.name}: ${fmtDate(v.nextDate)}</span>`).join('');
+    const nextDew = c.dewormings.filter(d => d.nextDate).map(d => `<span class="badge bg-pur">Prox. desp.: ${fmtDate(d.nextDate)}</span>`).join('');
+    const total = consultTotal(c.charges);
+    const chargeTags = (c.charges || []).map(ch => `<span class="charge-tag"><i class="fa-solid fa-tag" style="font-size:.7rem"></i> ${ch.name} ×${ch.qty||1} ${fmtMoney((ch.price||0)*(ch.qty||1))}</span>`).join('');
+    return `
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-date">${fmtDate(c.date)} ${c.weight ? `· ${c.weight} kg` : ''}</div>
+        <div class="tl-box">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+            <h4>${c.reason || 'Consulta'}</h4>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+              ${total > 0 ? `<span style="font-weight:700;color:var(--grn);font-size:.85rem">${fmtMoney(total)}</span>` : ''}
+              <div class="btn-group">
+                <button class="btn btn-sec btn-xs" onclick="openConsultModal('${c.id}')"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn btn-dan btn-xs" onclick="deleteConsult('${c.id}')"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          </div>
+          ${c.notes ? `<p style="margin:6px 0;font-size:.85rem">${c.notes}</p>` : ''}
+          ${c.treatment ? `<p style="margin:6px 0;font-size:.85rem;padding:8px 10px;background:#EDE8F5;border-left:3px solid var(--pur);border-radius:0 6px 6px 0"><strong style="color:var(--pur)">Tratamiento:</strong> ${c.treatment}</p>` : ''}
+          ${(vaxTags || dewTags) ? `<div class="tag-list">${vaxTags}${dewTags}</div>` : ''}
+          ${(nextVax || nextDew) ? `<div class="tag-list" style="margin-top:6px">${nextVax}${nextDew}</div>` : ''}
+          ${chargeTags ? `<div class="tag-list" style="margin-top:6px">${chargeTags}</div>` : ''}
+          ${c.payStatus === 'done'
+            ? `<div style="margin-top:6px"><span class="badge bg-grn"><i class="fa-solid fa-circle-check"></i> Pagado — ${c.payMethod === 'transfer' ? 'Transferencia' + (c.payBank ? ' · ' + c.payBank : '') : 'Efectivo'}</span></div>`
+            : `<div style="margin-top:6px"><span class="badge bg-red"><i class="fa-solid fa-clock"></i> Pago Pendiente</span></div>`
+          }
+          ${(() => {
+            const recs = c.recipes || (c.recipe ? [{id: c.id+'_r0', title:'Receta 1', text:c.recipe}] : []);
+            if (!recs.length) return '';
+            return recs.map(r => `
+              <div style="margin-top:8px;padding:8px 10px;background:#E0F7F5;border-left:3px solid var(--pri);border-radius:0 6px 6px 0">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
+                  <span style="font-size:.8rem;font-weight:600;color:var(--pri)"><i class="fa-solid fa-file-prescription"></i> ${r.title||'Receta'}</span>
+                  <button class="btn btn-sec btn-xs" onclick="event.stopPropagation();viewRecipe('${c.id}','${r.id}')"><i class="fa-solid fa-print"></i> Imprimir</button>
+                </div>
+                ${r.text ? `<p style="font-size:.82rem;white-space:pre-wrap;margin:0;color:var(--txt)">${r.text}</p>` : ''}
+              </div>`).join('');
+          })()}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderVaccineSchedule(pet) {
+  const sched = getPetSchedule(pet);
+  const el = document.getElementById('vaccineSchedule');
+  if (sched.length === 0) {
+    el.innerHTML = '<div class="empty"><i class="fa-solid fa-syringe"></i><p>Sin vacunas o desparasitaciones programadas</p></div>';
+    return;
+  }
+  const sorted = [...sched].sort((a, b) => daysUntil(a.nextDate) - daysUntil(b.nextDate));
+  const o = getOwner(currentOwnerId);
+  el.innerHTML = `
+    <div style="font-size:.75rem;color:var(--pri-dk);background:var(--pri-lt);border:1px solid #A8E0DE;border-radius:7px;padding:7px 12px;margin-bottom:10px;display:flex;align-items:center;gap:8px">
+      <i class="fa-brands fa-google" style="font-size:.9rem"></i>
+      <span>Los eventos se agregan al calendario de <strong>paulysepulveda@gmail.com</strong>. Para verlos en color calipso, crea un calendario llamado <em>"Pauly Vet"</em> con ese color en Google Calendar y mueve los eventos ahí.</span>
+    </div>
+    <table><thead><tr><th>Tipo</th><th>Nombre</th><th>Próxima fecha</th><th>Estado</th><th>Notificar</th></tr></thead><tbody>
+    ${sorted.map(item => {
+      const d = daysUntil(item.nextDate);
+      const cls = d < 0 ? 'bg-red' : d <= 30 ? 'bg-yel' : 'bg-grn';
+      const lbl = d < 0 ? `Vencido (${Math.abs(d)}d)` : d === 0 ? 'Hoy' : `En ${d} días`;
+      const gcal = gcalUrl(item.kind, item.name, pet.name, o.name, item.nextDate);
+      return `<tr>
+        <td><span class="badge ${item.kind === 'Vacuna' ? 'bg-teal' : 'bg-blu'}">${item.kind}</span></td>
+        <td>${item.name}</td>
+        <td>${fmtDate(item.nextDate)}</td>
+        <td><span class="badge ${cls}">${lbl}</span></td>
+        <td>
+          <div class="btn-group">
+            <button class="btn btn-wa btn-xs" onclick="openNotifyModal('${o.id}','${pet.id}','whatsapp','${item.name}','${item.nextDate}')"><i class="fa-brands fa-whatsapp"></i></button>
+            <button class="btn btn-em btn-xs" onclick="openNotifyModal('${o.id}','${pet.id}','email','${item.name}','${item.nextDate}')"><i class="fa-solid fa-envelope"></i></button>
+            <a class="btn btn-gcal btn-xs" href="${gcal}" target="_blank" title="Agregar a Google Calendar"><i class="fa-brands fa-google"></i></a>
+          </div>
+        </td>
+      </tr>`;
+    }).join('')}
+  </tbody></table>`;
+}
+
+function gcalUrl(kind, name, petName, ownerName, dateStr) {
+  const d  = dateStr.replace(/-/g, '');
+  const dt = new Date(dateStr); dt.setDate(dt.getDate() + 1);
+  const d2 = dt.toISOString().slice(0, 10).replace(/-/g, '');
+  const title   = encodeURIComponent(`${kind}: ${name} — ${petName}`);
+  const details = encodeURIComponent(
+    `Mascota: ${petName}\nPropietario: ${ownerName}\nClínica: ${db.settings.clinicName || 'Pauly Vet'}\n\nRecordatorio Pauly Vet`
+  );
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${d}/${d2}&details=${details}&sf=true`;
+}
+
+// ========== AGENDA ==========
+function renderAgenda() {
+  const days = parseInt(document.getElementById('agendaFilter').value);
+  const alerts = getAlerts(days);
+  const el = document.getElementById('agendaList');
+  if (alerts.length === 0) {
+    el.innerHTML = '<div class="empty"><i class="fa-solid fa-calendar-check"></i><p>Sin recordatorios en este período</p></div>';
+    return;
+  }
+  el.innerHTML = `
+    <div style="font-size:.75rem;color:var(--pri-dk);background:var(--pri-lt);border:1px solid #A8E0DE;border-radius:7px;padding:7px 12px;margin-bottom:10px;display:flex;align-items:center;gap:8px">
+      <i class="fa-brands fa-google" style="font-size:.9rem"></i>
+      <span>Usa <strong><i class="fa-brands fa-google"></i></strong> para agregar cada evento al calendario de <strong>paulysepulveda@gmail.com</strong>. Para verlos en color calipso, crea un calendario <em>"Pauly Vet"</em> con ese color y mueve los eventos ahí.</span>
+    </div>
+    <table><thead><tr><th>Mascota</th><th>Propietario</th><th>Tipo</th><th>Próxima fecha</th><th>Estado</th><th>Notificar</th></tr></thead><tbody>
+    ${alerts.map(a => {
+      const cls = a.days < 0 ? 'bg-red' : a.days <= 7 ? 'bg-red' : a.days <= 30 ? 'bg-yel' : 'bg-grn';
+      const lbl = a.days < 0 ? `Vencido (${Math.abs(a.days)}d)` : a.days === 0 ? 'Hoy' : `En ${a.days} días`;
+      const gcal = gcalUrl(a.item.kind, a.item.name, a.pet.name, a.owner.name, a.item.nextDate);
+      return `<tr onclick="navigate('pet-detail','${a.owner.id}','${a.pet.id}')">
+        <td><strong>${a.pet.name}</strong><br><span style="font-size:.75rem;color:var(--mut)">${a.item.kind}: ${a.item.name}</span></td>
+        <td>${a.owner.name}<br><span style="font-size:.75rem;color:var(--mut)">${a.owner.phone}</span></td>
+        <td><span class="badge ${a.item.kind === 'Vacuna' ? 'bg-teal' : 'bg-blu'}">${a.item.kind}</span></td>
+        <td>${fmtDate(a.item.nextDate)}</td>
+        <td><span class="badge ${cls}">${lbl}</span></td>
+        <td onclick="event.stopPropagation()">
+          <div class="btn-group">
+            <button class="btn btn-wa btn-xs" onclick="openNotifyModal('${a.owner.id}','${a.pet.id}','whatsapp','${a.item.name}','${a.item.nextDate}')"><i class="fa-brands fa-whatsapp"></i></button>
+            <button class="btn btn-em btn-xs" onclick="openNotifyModal('${a.owner.id}','${a.pet.id}','email','${a.item.name}','${a.item.nextDate}')"><i class="fa-solid fa-envelope"></i></button>
+            <a class="btn btn-gcal btn-xs" href="${gcal}" target="_blank" title="Agregar a Google Calendar"><i class="fa-brands fa-google"></i></a>
+            <button class="btn btn-dan btn-xs" onclick="dismissAlert('${a.pet.id}','${a.item.kind}','${a.item.name}','${a.item.nextDate}')" title="Eliminar alerta"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('')}
+  </tbody></table>`;
+}
+
+// ========== MODALS ==========
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// OWNER MODAL
+function openOwnerModal(id) {
+  const o = id ? getOwner(id) : null;
+  document.getElementById('ownerModalTitle').textContent = o ? 'Editar Propietario' : 'Nuevo Propietario';
+  document.getElementById('om-id').value = id || '';
+  document.getElementById('om-name').value = o?.name || '';
+  document.getElementById('om-rut').value = o?.rut || '';
+  document.getElementById('om-address').value = o?.address || '';
+  document.getElementById('om-city').value = o?.city || '';
+  document.getElementById('om-phone').value = o?.phone || '';
+  document.getElementById('om-email').value = o?.email || '';
+  openModal('ownerModal');
+}
+
+function saveOwner() {
+  const name = document.getElementById('om-name').value.trim();
+  const phone = document.getElementById('om-phone').value.trim();
+  if (!name) { alert('El nombre es obligatorio.'); return; }
+  const id = document.getElementById('om-id').value;
+  if (id) {
+    const o = getOwner(id);
+    o.name = name; o.rut = document.getElementById('om-rut').value;
+    o.address = document.getElementById('om-address').value;
+    o.city = document.getElementById('om-city').value;
+    o.phone = phone; o.email = document.getElementById('om-email').value;
+  } else {
+    db.owners.push({ id: uid(), name, rut: document.getElementById('om-rut').value,
+      address: document.getElementById('om-address').value, city: document.getElementById('om-city').value,
+      phone, email: document.getElementById('om-email').value, createdAt: today(), pets: [] });
+  }
+  save(); closeModal('ownerModal');
+  if (document.getElementById('pg-owners').classList.contains('active')) renderOwnersList();
+  if (document.getElementById('pg-owner-detail').classList.contains('active')) renderOwnerDetail();
+  renderDashboardBadge();
+}
+
+function deleteOwner(id) {
+  if (!confirm('¿Eliminar este propietario y todas sus mascotas?')) return;
+  db.owners = db.owners.filter(o => o.id !== id);
+  save(); navigate('owners');
+}
+
+// PET MODAL
+function openPetModal(petId) {
+  const p = petId ? getPet(currentOwnerId, petId) : null;
+  document.getElementById('petModalTitle').textContent = p ? 'Editar Mascota' : 'Nueva Mascota';
+  document.getElementById('pm-id').value = petId || '';
+  document.getElementById('pm-name').value = p?.name || '';
+  document.getElementById('pm-species').value = p?.species || 'canino';
+  document.getElementById('pm-breed').value = p?.breed || '';
+  document.getElementById('pm-sex').value = p?.sex || 'Macho entero';
+  document.getElementById('pm-dob').value = p?.dob || '';
+  document.getElementById('pm-chip').value = p?.microchip || '';
+  document.getElementById('pm-notes').value = p?.notes || '';
+  openModal('petModal');
+}
+
+function savePet() {
+  const name = document.getElementById('pm-name').value.trim();
+  if (!name) { alert('El nombre es obligatorio.'); return; }
+  const o = getOwner(currentOwnerId);
+  const id = document.getElementById('pm-id').value;
+  const data = {
+    name, species: document.getElementById('pm-species').value,
+    breed: document.getElementById('pm-breed').value,
+    sex: document.getElementById('pm-sex').value,
+    dob: document.getElementById('pm-dob').value,
+    microchip: document.getElementById('pm-chip').value,
+    notes: document.getElementById('pm-notes').value
+  };
+  if (id) { Object.assign(getPet(currentOwnerId, id), data); }
+  else { o.pets.push({ id: uid(), ...data, consultations: [] }); }
+  save(); closeModal('petModal');
+  if (document.getElementById('pg-owner-detail').classList.contains('active')) renderOwnerDetail();
+  if (document.getElementById('pg-pet-detail').classList.contains('active')) renderPetDetail();
+}
+
+function deletePet(ownerId, petId) {
+  if (!confirm('¿Eliminar esta mascota y todo su historial?')) return;
+  const o = getOwner(ownerId);
+  o.pets = o.pets.filter(p => p.id !== petId);
+  save(); navigate('owner-detail', ownerId);
+}
+
+// CONSULT MODAL
+function openConsultModal(consultId) {
+  const p = getPet(currentOwnerId, currentPetId);
+  const c = consultId ? p.consultations.find(x => x.id === consultId) : null;
+  document.getElementById('consultModalTitle').textContent = c ? 'Editar Consulta' : 'Nueva Consulta';
+  document.getElementById('cm-id').value = consultId || '';
+  document.getElementById('cm-date').value = c?.date || today();
+  document.getElementById('cm-weight').value = (c?.weight != null) ? c.weight : '';
+  document.getElementById('cm-reason').value = c?.reason || '';
+  document.getElementById('cm-notes').value = c?.notes || '';
+  document.getElementById('cm-treatment').value = c?.treatment || '';
+  // Estado de pago
+  const isPaid = c?.payStatus === 'done';
+  document.getElementById('pay-pending').checked = !isPaid;
+  document.getElementById('pay-done').checked = isPaid;
+  const payM = c?.payMethod || 'cash';
+  document.getElementById('pay-cash').checked = payM === 'cash';
+  document.getElementById('pay-transfer').checked = payM === 'transfer';
+  const savedBank = c?.payBank || '';
+  ['bank-santander','bank-tempo','bank-chile'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.checked = el.value === savedBank;
+  });
+  onPayStatusChange();
+  document.getElementById('vaccineEntries').innerHTML = '';
+  document.getElementById('dewormEntries').innerHTML = '';
+  document.getElementById('chargeEntries').innerHTML = '';
+  document.getElementById('recipesList').innerHTML = '';
+  (c?.vaccines || []).forEach(v => addVaccineRow(v));
+  (c?.dewormings || []).forEach(d => addDewormRow(d));
+  (c?.charges || []).forEach(ch => addChargeRow(ch));
+  const existingRecipes = c?.recipes || (c?.recipe ? [{ id: uid(), title: 'Receta 1', text: c.recipe }] : []);
+  existingRecipes.forEach(r => addRecipeEntry(r));
+  updateChargeTotal();
+  openModal('consultModal');
+}
+
+function addVaccineRow(data) {
+  const div = document.createElement('div');
+  div.style = 'display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center';
+  div.innerHTML = `
+    <input type="text" placeholder="Nombre vacuna (ej: Séxtuple)" value="${data?.name || ''}">
+    <div style="display:flex;flex-direction:column;gap:2px"><label style="font-size:.72rem;color:var(--mut)">Próxima fecha</label><input type="date" value="${data?.nextDate || ''}"></div>
+    <button type="button" class="btn btn-dan btn-sm btn-icon" onclick="this.parentElement.remove()"><i class="fa-solid fa-trash"></i></button>
+  `;
+  document.getElementById('vaccineEntries').appendChild(div);
+}
+
+function addDewormRow(data) {
+  const div = document.createElement('div');
+  div.style = 'display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center';
+  div.innerHTML = `
+    <input type="text" placeholder="Tipo (Interna/Externa)" value="${data?.name || ''}">
+    <input type="text" placeholder="Producto (ej: Mebermic)" value="${data?.product || ''}">
+    <div style="display:flex;flex-direction:column;gap:2px"><label style="font-size:.72rem;color:var(--mut)">Próxima fecha</label><input type="date" value="${data?.nextDate || ''}"></div>
+    <button type="button" class="btn btn-dan btn-sm btn-icon" onclick="this.parentElement.remove()"><i class="fa-solid fa-trash"></i></button>
+  `;
+  document.getElementById('dewormEntries').appendChild(div);
+}
+
+function renderMonthlyChart() {
+  const profitMap = buildProfitMap();
+  const monthData = {};
+
+  db.owners.forEach(o => o.pets.forEach(p => p.consultations.forEach(c => {
+    if (!c.date) return;
+    const m = c.date.slice(0, 7);
+    if (!monthData[m]) monthData[m] = { income: 0, profit: 0 };
+    monthData[m].income += consultTotal(c.charges);
+    (c.charges || []).forEach(ch => {
+      const pct = profitMap[ch.name] || 0;
+      if (pct > 0) monthData[m].profit += (ch.price || 0) * (ch.qty || 1) * pct / 100;
+    });
+  })));
+
+  const wrap = document.getElementById('monthlyTableWrap');
+  const months = Object.keys(monthData).sort().slice(-12).reverse();
+
+  if (months.length === 0) {
+    wrap.innerHTML = '<div class="empty"><i class="fa-solid fa-table-list"></i><p>Sin datos de consultas registradas aún.</p></div>';
+    return;
+  }
+
+  const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  let totalIncome = 0, totalProfit = 0;
+  months.forEach(m => { totalIncome += monthData[m].income; totalProfit += monthData[m].profit; });
+
+  wrap.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Mes</th>
+          <th style="text-align:right">Ingreso Total</th>
+          <th style="text-align:right;color:var(--pur)">Ganancia Real</th>
+          <th style="text-align:right">% Ganancia</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${months.map(m => {
+          const [y, mo] = m.split('-');
+          const inc = monthData[m].income;
+          const prf = monthData[m].profit;
+          const pct = inc > 0 ? (prf / inc * 100).toFixed(1) : '—';
+          return `<tr>
+            <td style="font-weight:500">${monthNames[+mo-1]} ${y}</td>
+            <td style="text-align:right;color:var(--grn);font-weight:600">${fmtMoney(inc)}</td>
+            <td style="text-align:right;color:var(--pur);font-weight:600">${fmtMoney(prf)}</td>
+            <td style="text-align:right;color:var(--mut)">${pct !== '—' ? pct + '%' : '—'}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+      <tfoot>
+        <tr style="background:#EDE8F5">
+          <td style="font-weight:700;font-size:.85rem">TOTAL</td>
+          <td style="text-align:right;font-weight:700;color:var(--grn)">${fmtMoney(totalIncome)}</td>
+          <td style="text-align:right;font-weight:700;color:var(--pur)">${fmtMoney(totalProfit)}</td>
+          <td style="text-align:right;font-weight:700;color:var(--mut)">${totalIncome > 0 ? (totalProfit/totalIncome*100).toFixed(1)+'%' : '—'}</td>
+        </tr>
+      </tfoot>
+    </table>`;
+}
+
+function buildProfitMap() {
+  const svc = db.settings.services || {};
+  const map = {};
+  (svc.simples || []).forEach(s => { if (s.name && s.profitPct > 0) map[s.name] = s.profitPct; });
+  (svc.vaccines || []).forEach(v => {
+    if (v.name && v.profitPct > 0) {
+      map[v.name] = v.profitPct;
+      map['Vacuna: ' + v.name] = v.profitPct;
+    }
+  });
+  (svc.pharmas || []).forEach(p => { if (p.name && p.profitPct > 0) map[p.name] = p.profitPct; });
+  return map;
+}
+
+function allServiceOptions() {
+  const svc = db.settings.services || {};
+  const items = [];
+  (svc.simples || []).forEach(s => { if (s.name) items.push({ name: s.name, price: s.price }); });
+  (svc.pharmas || []).forEach(p => { if (p.name) items.push({ name: p.name, price: p.price }); });
+  (svc.kms    || []).forEach(k => { if (k.name) items.push({ name: 'Kilometraje: ' + k.name, price: k.price }); });
+  return items;
+}
+
+function buildServiceOptions(selected) {
+  const items = allServiceOptions();
+  const opts = items.map(s =>
+    `<option value="${s.name}" data-price="${s.price}" ${s.name === selected ? 'selected' : ''}>${s.name}${s.price > 0 ? ' (' + fmtMoney(s.price) + ')' : ''}</option>`
+  ).join('');
+  return `<option value="">— Seleccionar —</option>${opts}<option value="__custom__">Otro (descripción libre)...</option>`;
+}
+
+function addChargeRow(data) {
+  const div = document.createElement('div');
+  div.className = 'charge-row';
+  div.style = 'display:grid;grid-template-columns:2fr 60px 120px auto;gap:8px;margin-bottom:8px;align-items:center';
+  const price = data?.price ?? '';
+  const qty = data?.qty ?? 1;
+  const name = data?.name || '';
+  // Check if name exists in catalog
+  const inCatalog = allServiceOptions().find(s => s.name === name);
+  if (name && !inCatalog) {
+    // Render as text input directly (custom or vaccine charge)
+    div.innerHTML = `
+      <input type="text" value="${name}" placeholder="Descripción" oninput="updateChargeTotal()">
+      <input type="number" min="1" value="${qty}" placeholder="Cant." oninput="updateChargeTotal()">
+      <input type="number" min="0" step="100" value="${price}" placeholder="Precio $" oninput="updateChargeTotal()">
+      <button type="button" class="btn btn-dan btn-sm btn-icon" onclick="this.closest('.charge-row').remove();updateChargeTotal()"><i class="fa-solid fa-trash"></i></button>
+    `;
+  } else {
+    div.innerHTML = `
+      <select onchange="onChargeServiceChange(this)">${buildServiceOptions(name)}</select>
+      <input type="number" min="1" value="${qty}" placeholder="Cant." oninput="updateChargeTotal()">
+      <input type="number" min="0" step="100" value="${price}" placeholder="Precio $" oninput="updateChargeTotal()">
+      <button type="button" class="btn btn-dan btn-sm btn-icon" onclick="this.closest('.charge-row').remove();updateChargeTotal()"><i class="fa-solid fa-trash"></i></button>
+    `;
+  }
+  document.getElementById('chargeEntries').appendChild(div);
+  updateChargeTotal();
+}
+
+function onChargeServiceChange(sel) {
+  const row = sel.closest('.charge-row');
+  const opt = sel.options[sel.selectedIndex];
+  if (sel.value === '__custom__') {
+    const inp = document.createElement('input');
+    inp.type = 'text'; inp.placeholder = 'Descripción del servicio';
+    inp.style = 'width:100%'; inp.oninput = updateChargeTotal;
+    sel.replaceWith(inp);
+    inp.focus();
+  } else if (sel.value) {
+    const price = parseFloat(opt.dataset.price) || 0;
+    if (price > 0) row.querySelectorAll('input[type="number"]')[1].value = price;
+  }
+  updateChargeTotal();
+}
+
+// VACCINE CHARGE PANEL
+function toggleVaccineChargePanel() {
+  const panel = document.getElementById('vaccinePricePanel');
+  if (panel.style.display === 'none') {
+    renderVaccineChargePanel();
+    panel.style.display = '';
+  } else {
+    panel.style.display = 'none';
+  }
+}
+
+function renderVaccineChargePanel() {
+  const vaccines = (db.settings.services?.vaccines) || [];
+  const box = document.getElementById('vaccinePriceCheckboxes');
+  box.innerHTML = vaccines.map((v, i) => `
+    <div style="display:grid;grid-template-columns:auto 1fr 110px;gap:8px;align-items:center">
+      <input type="checkbox" id="vcp-${i}" style="width:16px;height:16px;cursor:pointer">
+      <label for="vcp-${i}" style="font-size:.85rem;font-weight:500;cursor:pointer">${v.name}</label>
+      <input type="number" min="0" step="100" value="${v.price}" placeholder="Precio $"
+             style="font-size:.82rem" title="Precio de ${v.name}">
+    </div>
+  `).join('');
+}
+
+function addSelectedVaccineCharges() {
+  const vaccines = (db.settings.services?.vaccines) || [];
+  const rows = document.querySelectorAll('#vaccinePriceCheckboxes > div');
+  rows.forEach((row, i) => {
+    const cb = row.querySelector('input[type="checkbox"]');
+    const priceInp = row.querySelector('input[type="number"]');
+    if (cb.checked) {
+      addChargeRow({ name: 'Vacuna: ' + vaccines[i].name, qty: 1, price: parseFloat(priceInp.value) || 0 });
+    }
+  });
+  document.getElementById('vaccinePricePanel').style.display = 'none';
+}
+
+function onPayStatusChange() {
+  const done = document.getElementById('pay-done')?.checked;
+  const wrap = document.getElementById('payMethodWrap');
+  if (wrap) wrap.style.display = done ? 'flex' : 'none';
+  onPayMethodChange();
+}
+
+function onPayMethodChange() {
+  const isTransfer = document.getElementById('pay-transfer')?.checked;
+  const bankWrap = document.getElementById('payBankWrap');
+  if (bankWrap) bankWrap.style.display = isTransfer ? 'block' : 'none';
+}
+
+function updateChargeTotal() {
+  let total = 0;
+  document.querySelectorAll('#chargeEntries .charge-row').forEach(row => {
+    const nums = row.querySelectorAll('input[type="number"]');
+    if (nums.length >= 2) {
+      total += (parseFloat(nums[1].value) || 0) * (parseInt(nums[0].value) || 1);
+    }
+  });
+  const el = document.getElementById('chargeTotal');
+  if (el) el.textContent = 'Total: ' + fmtMoney(total);
+}
+
+function saveConsult() {
+  const date = document.getElementById('cm-date').value;
+  if (!date) { alert('La fecha es obligatoria.'); return; }
+  const p = getPet(currentOwnerId, currentPetId);
+  const id = document.getElementById('cm-id').value;
+
+  const vaccines = [...document.getElementById('vaccineEntries').children].map(row => {
+    const inputs = row.querySelectorAll('input');
+    return { name: inputs[0]?.value.trim() || '', nextDate: inputs[1]?.value || '' };
+  }).filter(v => v.name);
+
+  const dewormings = [...document.getElementById('dewormEntries').children].map(row => {
+    const inputs = row.querySelectorAll('input');
+    return { name: inputs[0]?.value.trim() || '', product: inputs[1]?.value.trim() || '', nextDate: inputs[2]?.value || '' };
+  }).filter(d => d.name);
+
+  const charges = [...document.getElementById('chargeEntries').querySelectorAll('.charge-row')].map(row => {
+    const nameEl = row.querySelector('input[type="text"]') || row.querySelector('select');
+    const name = nameEl ? (nameEl.value || '').trim() : '';
+    const nums = row.querySelectorAll('input[type="number"]');
+    const qty = parseInt(nums[0]?.value) || 1;
+    const price = parseFloat(nums[1]?.value) || 0;
+    return { name, qty, price };
+  }).filter(ch => ch.name && ch.price > 0);
+
+  const _wVal = document.getElementById('cm-weight').value.trim();
+  const data = {
+    date,
+    weight: _wVal !== '' ? parseFloat(_wVal) : null,
+    reason: document.getElementById('cm-reason').value.trim(),
+    notes: document.getElementById('cm-notes').value.trim(),
+    treatment: document.getElementById('cm-treatment').value.trim(),
+    payStatus: document.getElementById('pay-done').checked ? 'done' : 'pending',
+    payMethod: document.getElementById('pay-done').checked
+      ? (document.getElementById('pay-transfer').checked ? 'transfer' : 'cash')
+      : null,
+    payBank: (document.getElementById('pay-done').checked && document.getElementById('pay-transfer').checked)
+      ? (document.querySelector('input[name="payBank"]:checked')?.value || null)
+      : null,
+    vaccines, dewormings, charges,
+    recipes: collectRecipes()
+  };
+
+  if (id) { const idx = p.consultations.findIndex(c => c.id === id); p.consultations[idx] = { id, ...data }; }
+  else { p.consultations.push({ id: uid(), ...data }); }
+  save(); closeModal('consultModal'); renderPetDetail();
+}
+
+function deleteConsult(consultId) {
+  if (!confirm('¿Eliminar esta consulta?')) return;
+  const p = getPet(currentOwnerId, currentPetId);
+  p.consultations = p.consultations.filter(c => c.id !== consultId);
+  save(); renderPetDetail();
+}
+
+// NOTIFY MODAL
+function openNotifyModal(ownerId, petId, channel, vaccineName, vaccineDate) {
+  const o = getOwner(ownerId);
+  const p = petId ? getPet(ownerId, petId) : null;
+  const clinic = db.settings.clinicName;
+  const cc = db.settings.countryCode;
+
+  let pending = '';
+  if (vaccineName && vaccineDate) {
+    pending = `  - ${vaccineName}: ${fmtDate(vaccineDate)}`;
+  } else {
+    const schedule = p ? getPetSchedule(p) : [];
+    const due = schedule.filter(s => daysUntil(s.nextDate) <= db.settings.reminderDays);
+    if (due.length > 0) {
+      pending = due.map(s => `  - ${s.kind}: ${s.name} → ${fmtDate(s.nextDate)}`).join('\n');
+    } else if (schedule.length > 0) {
+      pending = schedule.slice(0, 3).map(s => `  - ${s.kind}: ${s.name} → ${fmtDate(s.nextDate)}`).join('\n');
+    }
+  }
+
+  const mascotaLinea = p ? `Su mascota *${p.name}* (${p.breed || p.species}) tiene pendiente:\n${pending || '  (sin recordatorios programados)'}` : `Recordatorio de la clínica veterinaria.`;
+
+  const msg = `Estimada/o ${o.name},\n\nLe recordamos desde Pauly Vet:\n\n${mascotaLinea}\n\nPor favor comuníquese para agendar su consulta.\n\nUn abrazo,\nDoctora Paulina Sepúlveda`;
+
+  document.getElementById('notifyTitle').textContent = channel === 'whatsapp' ? 'Enviar por WhatsApp' : 'Enviar por Email';
+  document.getElementById('nt-to').value = channel === 'whatsapp' ? `+${cc} ${o.phone}` : o.email || '(sin email)';
+  document.getElementById('nt-subject').value = `Recordatorio de vacuna — ${p?.name || o.name}`;
+  document.getElementById('nt-body').value = msg;
+
+  // Construir lista de items pendientes para el email HTML
+  const pendingItems = [];
+  if (vaccineName && vaccineDate) {
+    pendingItems.push({ kind: 'Vacuna', name: vaccineName, nextDate: vaccineDate });
+  } else if (p) {
+    const schedule = getPetSchedule(p);
+    const due = schedule.filter(s => daysUntil(s.nextDate) <= db.settings.reminderDays);
+    (due.length > 0 ? due : schedule.slice(0, 3)).forEach(s => pendingItems.push(s));
+  }
+
+  const phone = normalizePhone(o.phone, cc);
+  document.getElementById('ntWaBtn').onclick = () => {
+    const text = encodeURIComponent(document.getElementById('nt-body').value);
+    window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+  };
+  document.getElementById('ntEmBtn').onclick = () => {
+    openReminderEmail(o, p, pendingItems);
+  };
+
+  // Highlight the relevant button
+  document.getElementById('ntWaBtn').style.opacity = channel === 'whatsapp' ? '1' : '0.6';
+  document.getElementById('ntEmBtn').style.opacity = channel === 'email' ? '1' : '0.6';
+  openModal('notifyModal');
+}
+
+function normalizePhone(phone, cc) {
+  const digits = phone.replace(/\D/g, '');
+  if (digits.startsWith(cc)) return digits;
+  return cc + digits;
+}
+
+// ========== RECIPE ==========
+function calcAge(dob) {
+  if (!dob) return 'N/A';
+  const birth = new Date(dob), now = new Date();
+  let y = now.getFullYear() - birth.getFullYear();
+  let m = now.getMonth() - birth.getMonth();
+  let d = now.getDate() - birth.getDate();
+  if (d < 0) { m--; d += 30; }
+  if (m < 0) { y--; m += 12; }
+  const p = [];
+  if (y > 0) p.push(`${y} año${y !== 1 ? 's' : ''}`);
+  if (m > 0) p.push(`${m} mes${m !== 1 ? 'es' : ''}`);
+  if (d > 0) p.push(`${d} día${d !== 1 ? 's' : ''}`);
+  return p.join(', ') || 'Recién nacido';
+}
+
+function generateRecipeHTML(owner, pet, consult, recipeText, forPrint) {
+  const s = db.settings;
+  const speciesMap = { canino: 'Canino', felino: 'Felino', ave: 'Ave', otro: 'Otro' };
+  const species = speciesMap[pet.species] || pet.species || 'N/A';
+  const age     = calcAge(pet.dob);
+  const weight  = consult.weight ? `${consult.weight} kg` : 'N/A';
+  const date    = fmtDate(consult.date || today());
+  const esc = t => (t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+  const footerParts = [s.vetPhone, s.vetEmail, s.vetAddress].filter(Boolean);
+  const footer = footerParts.join(' | ');
+  const phone = s.vetPhone || '+56 9 94734063';
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<title>Receta — ${esc(pet.name)}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#000;padding:30px 44px 80px;max-width:740px;margin:0 auto}
+  .watermark{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:760px;height:760px;pointer-events:none;z-index:0;opacity:.22}
+  body > *:not(.watermark){position:relative;z-index:1}
+  .hdr-name{font-size:20px;font-weight:900;text-transform:uppercase;line-height:1.25}
+  .hdr-sub{font-size:12.5px;margin-top:3px}
+  .hline{border:none;border-top:1.5px solid #000;margin:10px 0}
+  .sec-ttl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+  .info-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin-bottom:14px}
+  .info-block{border:1px solid #ccc;border-radius:3px;padding:10px 14px;font-size:12px;line-height:1.8}
+  .info-block .lbl{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#555;margin-bottom:4px}
+  .info-block .row{display:flex;gap:6px}
+  .info-block .row span:first-child{color:#555;min-width:68px}
+  .rp-box{border:1px solid #444;border-radius:2px;padding:14px 16px;margin:10px 0;min-height:90px;font-size:12.5px;line-height:1.7;white-space:pre-wrap}
+  .stamp-wrap{margin-top:50px;display:flex;justify-content:flex-end}
+  .stamp-col{display:flex;flex-direction:column;align-items:center;min-width:210px}
+  .stamp-sig{height:85px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:0}
+  .stamp-sig img{max-height:85px;max-width:210px}
+  .stamp-box{border:2px solid #000;padding:10px 22px;text-align:center;width:100%;font-size:11.5px;line-height:1.6}
+  .stamp-box strong{font-size:12px;display:block;text-transform:uppercase}
+  .stamp-meta{font-size:11px;margin-top:6px;text-align:center;color:#333;line-height:1.6}
+  .rp-label{font-size:18px;font-weight:900;margin-bottom:4px}
+  .footer{position:fixed;bottom:0;left:0;right:0;border-top:1px solid #000;padding:5px 44px;font-size:11px;text-align:center;background:#fff}
+  .no-print{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+  .btn-p{padding:7px 14px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:500}
+  @media print{.no-print{display:none!important}.footer{position:fixed}}
+</style></head><body>
+${s.logoBase64 ? `<img class="watermark" src="${s.logoBase64}" alt="">` : ''}
+${forPrint ? '' : `<div class="no-print">
+  <button class="btn-p" style="background:#2EB8B5;color:#fff" onclick="window.print()">⬇ Descargar / Imprimir PDF</button>
+  <button class="btn-p" style="background:#eee" onclick="window.close()">✕ Cerrar</button>
+</div>`}
+<div class="hdr-name">${esc(s.clinicName)}</div>
+${s.brandName ? `<div class="hdr-sub">${esc(s.brandName)}</div>` : ''}
+${s.rut       ? `<div class="hdr-sub">RUT: ${esc(s.rut)}</div>` : ''}
+<hr class="hline">
+<div class="info-cols">
+  <!-- Columna izquierda: datos del paciente -->
+  <div>
+    <div class="sec-ttl">Datos del Paciente</div>
+    <div class="info-block">
+      <div class="row"><span>Nombre:</span><strong>${esc(pet.name)}</strong></div>
+      <div class="row"><span>Especie:</span><span>${esc(species)}</span></div>
+      <div class="row"><span>Raza:</span><span>${esc(pet.breed||'N/A')}</span></div>
+      <div class="row"><span>Sexo:</span><span>${esc(pet.sex||'N/A')}</span></div>
+      <div class="row"><span>Edad:</span><span>${esc(age)}</span></div>
+    </div>
+  </div>
+  <!-- Columna derecha: datos del tutor -->
+  <div>
+    <div class="sec-ttl">Datos del Tutor</div>
+    <div class="info-block">
+      <div class="row"><span>Nombre:</span><strong>${esc(owner.name)}</strong></div>
+      <div class="row"><span>RUT:</span><span>${esc(owner.rut||'N/A')}</span></div>
+      <div class="row"><span>Dirección:</span><span>${esc(owner.address||'N/A')}</span></div>
+      <div class="row"><span>Teléfono:</span><span>${esc(owner.phone||'N/A')}</span></div>
+    </div>
+  </div>
+</div>
+<hr class="hline">
+<div class="rp-label">RP</div>
+<div class="rp-box">${esc(recipeText)}</div>
+<div class="stamp-wrap">
+  <div class="stamp-col">
+    <div class="stamp-sig">${s.signatureBase64 ? `<img src="${s.signatureBase64}">` : ''}</div>
+    <div class="stamp-box">
+      <strong>${esc(s.clinicName)}</strong>
+      MÉDICO VETERINARIO<br>
+      RUT: 15.935.901-8<br>
+      ${s.vetAddress ? esc(s.vetAddress) : ''}
+    </div>
+    <div class="stamp-meta">Fecha: ${esc(date)} &nbsp;|&nbsp; ${esc(phone)}</div>
+  </div>
+</div>
+${footer ? `<div class="footer">${esc(footer)}</div>` : ''}
+</body></html>`;
+}
+
+function generateReminderHTML(owner, pet, pendingItems) {
+  const s   = db.settings;
+  const esc = t => (t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+  const footerParts = [s.vetPhone, s.vetEmail, s.vetAddress].filter(Boolean);
+  const footer = footerParts.join(' | ');
+  const rowsHtml = pendingItems.map(item => `
+    <tr>
+      <td style="padding:9px 14px;border-bottom:1px solid #e0e0e0">${esc(item.kind)}</td>
+      <td style="padding:9px 14px;border-bottom:1px solid #e0e0e0"><strong>${esc(item.name)}</strong></td>
+      <td style="padding:9px 14px;border-bottom:1px solid #e0e0e0;font-weight:600;color:#1D9A97">${esc(fmtDate(item.nextDate))}</td>
+    </tr>`).join('');
+
+  const petLine = pet ? `${esc(pet.name)}${pet.breed ? ' · ' + esc(pet.breed) : ''} (${esc(pet.species||'')})` : '';
+  const subj = `Recordatorio de vacuna — ${pet?.name || owner.name}`;
+  const gmailUrl = `https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(owner.email||'')}&su=${encodeURIComponent(subj)}`;
+
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<title>Recordatorio — ${esc(owner.name)}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#000;padding:30px 44px 80px;max-width:740px;margin:0 auto}
+  .watermark{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:760px;height:760px;pointer-events:none;z-index:0;opacity:.22}
+  body > *:not(.watermark){position:relative;z-index:1}
+  .hdr-name{font-size:20px;font-weight:900;text-transform:uppercase;line-height:1.25}
+  .hdr-sub{font-size:12.5px;margin-top:3px}
+  .hline{border:none;border-top:1.5px solid #000;margin:10px 0}
+  .sec-ttl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+  .info-block{border:1px solid #ccc;border-radius:3px;padding:10px 14px;font-size:12px;line-height:1.8;margin-bottom:14px}
+  .info-block .row{display:flex;gap:6px}
+  .info-block .row span:first-child{color:#555;min-width:80px}
+  .rem-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12.5px}
+  .rem-table thead tr{background:#2EB8B5;color:#fff}
+  .rem-table thead th{padding:9px 14px;text-align:left;font-weight:700;letter-spacing:.04em;font-size:11.5px;text-transform:uppercase}
+  .closing{margin-top:32px;font-size:13px;line-height:2}
+  .stamp-wrap{margin-top:40px;display:flex;justify-content:flex-end}
+  .stamp-col{display:flex;flex-direction:column;align-items:center;min-width:210px}
+  .stamp-sig{height:85px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:0}
+  .stamp-sig img{max-height:85px;max-width:210px}
+  .stamp-box{border:2px solid #000;padding:10px 22px;text-align:center;width:100%;font-size:11.5px;line-height:1.6}
+  .stamp-box strong{font-size:12px;display:block;text-transform:uppercase}
+  .stamp-meta{font-size:11px;margin-top:6px;text-align:center;color:#333;line-height:1.6}
+  .footer{position:fixed;bottom:0;left:0;right:0;border-top:1px solid #000;padding:5px 44px;font-size:11px;text-align:center;background:#fff}
+  .no-print{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+  .btn-p{padding:7px 14px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:500}
+  @media print{.no-print{display:none!important}.footer{position:fixed}}
+</style></head><body>
+${s.logoBase64 ? `<img class="watermark" src="${s.logoBase64}" alt="">` : ''}
+<div class="no-print">
+  <a class="btn-p" style="background:#2EB8B5;color:#fff;text-decoration:none" href="${gmailUrl}" target="_blank">✉ Abrir en Gmail</a>
+  <button class="btn-p" style="background:#555;color:#fff" onclick="window.print()">⬇ Imprimir / Guardar PDF</button>
+  <button class="btn-p" style="background:#eee" onclick="window.close()">✕ Cerrar</button>
+</div>
+<div class="hdr-name">${esc(s.clinicName)}</div>
+${s.brandName ? `<div class="hdr-sub">${esc(s.brandName)}</div>` : ''}
+${s.rut ? `<div class="hdr-sub">RUT: ${esc(s.rut)}</div>` : ''}
+<hr class="hline">
+<p style="font-size:13px;margin-bottom:12px">Estimada/o <strong>${esc(owner.name)}</strong>,</p>
+<p style="font-size:13px;margin-bottom:14px">Le recordamos desde <strong>Pauly Vet</strong>:</p>
+<div class="info-block">
+  ${pet ? `<div class="row"><span>Mascota:</span><strong>${petLine}</strong></div>` : ''}
+  <div class="row"><span>Propietario:</span><span>${esc(owner.name)}</span></div>
+  ${owner.phone ? `<div class="row"><span>Teléfono:</span><span>${esc(owner.phone)}</span></div>` : ''}
+</div>
+<div class="sec-ttl">Recordatorios Pendientes</div>
+<table class="rem-table">
+  <thead><tr><th>Tipo</th><th>Nombre</th><th>Fecha</th></tr></thead>
+  <tbody>${rowsHtml}</tbody>
+</table>
+<div class="closing">
+  <p>Por favor comuníquese para agendar su consulta.</p>
+  <br>
+  <p>Un abrazo,</p>
+  <p><strong>Doctora Paulina Sepúlveda</strong></p>
+</div>
+<div class="stamp-wrap">
+  <div class="stamp-col">
+    <div class="stamp-sig">${s.signatureBase64 ? `<img src="${s.signatureBase64}">` : ''}</div>
+    <div class="stamp-box">
+      <strong>${esc(s.clinicName)}</strong>
+      MÉDICO VETERINARIO<br>
+      ${s.rut ? 'RUT: '+esc(s.rut)+'<br>' : ''}
+      ${s.vetAddress ? esc(s.vetAddress) : ''}
+    </div>
+    <div class="stamp-meta">${esc(today())} &nbsp;|&nbsp; ${esc(s.vetPhone||'')}</div>
+  </div>
+</div>
+${footer ? `<div class="footer">${esc(footer)}</div>` : ''}
+</body></html>`;
+}
+
+function openReminderEmail(owner, pet, pendingItems) {
+  const win = window.open('', '_blank', 'width=800,height=900');
+  win.document.write(generateReminderHTML(owner, pet, pendingItems));
+  win.document.close();
+}
+
+function getModalConsult() {
+  return {
+    date: document.getElementById('cm-date').value || today(),
+    weight: parseFloat(document.getElementById('cm-weight').value) || null
+  };
+}
+
+// MULTI-RECIPE helpers
+function addRecipeEntry(data) {
+  const list  = document.getElementById('recipesList');
+  const idx   = list.children.length + 1;
+  const id    = data?.id   || uid();
+  const title = data?.title|| `Receta ${idx}`;
+  const text  = (data?.text|| '').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const safeT = title.replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const div   = document.createElement('div');
+  div.dataset.recipeId = id;
+  div.style.cssText = 'border:1px solid var(--bdr);border-radius:8px;padding:12px;margin-bottom:10px;background:#fafafa';
+  div.innerHTML = `
+    <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center">
+      <input type="text" value="${safeT}" placeholder="Título de la receta" style="flex:1;font-weight:600;font-size:.85rem">
+      <button type="button" class="btn btn-dan btn-sm btn-icon" onclick="this.closest('[data-recipe-id]').remove()" title="Eliminar receta"><i class="fa-solid fa-trash"></i></button>
+    </div>
+    <textarea rows="5" placeholder="Escribe el medicamento, dosis e instrucciones...&#10;Ej: CIPROFLOXACINO 500 MG (Comprimidos)&#10;Administrar 1 comprimido cada 12 horas por 5 días." style="width:100%;margin-bottom:8px">${text}</textarea>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="btn btn-sec btn-sm" onclick="previewRecipeEntry(this)"><i class="fa-solid fa-eye"></i> Vista previa</button>
+      <button type="button" class="btn btn-sec btn-sm" onclick="downloadRecipeEntry(this)"><i class="fa-solid fa-download"></i> Descargar PDF</button>
+      <button type="button" class="btn btn-wa btn-sm" onclick="sendRecipeEntryWA(this)"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+      <button type="button" class="btn btn-em btn-sm" onclick="sendRecipeEntryEmail(this)"><i class="fa-solid fa-envelope"></i> Email</button>
+    </div>`;
+  list.appendChild(div);
+}
+
+function collectRecipes() {
+  return [...document.getElementById('recipesList').querySelectorAll('[data-recipe-id]')].map(div => ({
+    id:    div.dataset.recipeId,
+    title: div.querySelector('input[type="text"]').value.trim() || 'Receta',
+    text:  div.querySelector('textarea').value.trim()
+  })).filter(r => r.text);
+}
+
+function _recipeCtx(btn) {
+  const div  = btn.closest('[data-recipe-id]');
+  const text = div.querySelector('textarea').value.trim();
+  const owner= getOwner(currentOwnerId);
+  const pet  = getPet(currentOwnerId, currentPetId);
+  return { div, text, owner, pet };
+}
+
+function previewRecipeEntry(btn) {
+  const { text, owner, pet } = _recipeCtx(btn);
+  if (!text) { alert('Escribe el contenido de la receta antes de previsualizar.'); return; }
+  const win = window.open('', '_blank', 'width=750,height=900');
+  win.document.write(generateRecipeHTML(owner, pet, getModalConsult(), text, false));
+  win.document.close();
+}
+
+function downloadRecipeEntry(btn) {
+  const { text, owner, pet } = _recipeCtx(btn);
+  if (!text) { alert('Escribe el contenido de la receta antes de descargar.'); return; }
+  const html = generateRecipeHTML(owner, pet, getModalConsult(), text, true)
+    + '<script>window.onload=()=>window.print();<\/script>';
+  const win = window.open('', '_blank', 'width=750,height=900');
+  win.document.write(html);
+  win.document.close();
+}
+
+function sendRecipeEntryWA(btn) {
+  const { text, owner, pet } = _recipeCtx(btn);
+  if (!text) { alert('Escribe el contenido de la receta primero.'); return; }
+  const s    = db.settings;
+  const date = document.getElementById('cm-date').value || today();
+  const msg  = `*RECETA VETERINARIA*\n${s.clinicName}${s.rut?'\nRUT: '+s.rut:''}\n\n*Paciente:* ${pet.name}\n*Tutor:* ${owner.name}\n*Fecha:* ${fmtDate(date)}\n\n*RP*\n${text}${s.vetPhone?'\n\n'+s.vetPhone:''}`;
+  window.open(`https://wa.me/${normalizePhone(owner.phone, s.countryCode)}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function sendRecipeEntryEmail(btn) {
+  const { text, owner, pet } = _recipeCtx(btn);
+  if (!text) { alert('Escribe el contenido de la receta primero.'); return; }
+  const s    = db.settings;
+  const date = document.getElementById('cm-date').value || today();
+  const subj = `Receta veterinaria — ${pet.name}`;
+  const body = `${s.clinicName}${s.rut?'\nRUT: '+s.rut:''}\n\nPaciente: ${pet.name}\nTutor: ${owner.name}\nFecha: ${fmtDate(date)}\n\nRP\n${text}${s.vetPhone?'\n\n'+s.vetPhone:''}`;
+  window.location.href = `mailto:${owner.email||''}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+}
+
+function viewRecipe(consultId, recipeId) {
+  const pet    = getPet(currentOwnerId, currentPetId);
+  const consult= pet.consultations.find(c => c.id === consultId);
+  if (!consult) return;
+  const recs   = consult.recipes || (consult.recipe ? [{id: consultId+'_r0', title:'Receta 1', text: consult.recipe}] : []);
+  const recipe = recs.find(r => r.id === recipeId) || recs[0];
+  if (!recipe?.text) { alert('Receta no encontrada.'); return; }
+  const owner  = getOwner(currentOwnerId);
+  const win    = window.open('', '_blank', 'width=750,height=900');
+  win.document.write(generateRecipeHTML(owner, pet, consult, recipe.text, false));
+  win.document.close();
+}
+
+// SIGNATURE
+function resizeImage(file, maxW, maxH, removeWhite, callback) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+      const w = Math.round(img.width * ratio);
+      const h = Math.round(img.height * ratio);
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      if (removeWhite) {
+        const id = ctx.getImageData(0, 0, w, h);
+        const d  = id.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i+1], b = d[i+2];
+          // Make near-white pixels fully transparent
+          if (r > 210 && g > 210 && b > 210) {
+            d[i+3] = 0;
+          }
+        }
+        ctx.putImageData(id, 0, 0);
+      }
+      callback(canvas.toDataURL('image/png'));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function loadSignature(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  resizeImage(file, 600, 300, true, src => {
+    try {
+      db.settings.signatureBase64 = src;
+      save();
+      showSignaturePreview(src);
+    } catch(e) {
+      alert('Error al guardar la firma. Intenta con una imagen más pequeña.');
+    }
+  });
+}
+function clearSignature() {
+  db.settings.signatureBase64 = '';
+  save();
+  document.getElementById('sig-preview').style.display = 'none';
+  document.getElementById('sig-clear-btn').style.display = 'none';
+  document.getElementById('sig-file').value = '';
+}
+function showSignaturePreview(src) {
+  document.getElementById('sig-img').src = src;
+  document.getElementById('sig-preview').style.display = 'block';
+  document.getElementById('sig-clear-btn').style.display = '';
+}
+
+// LOGO WATERMARK
+function loadLogo(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  resizeImage(file, 800, 800, false, src => {
+    try {
+      db.settings.logoBase64 = src;
+      save();
+      showLogoPreview(src);
+    } catch(e) {
+      alert('Error al guardar el logo. Intenta con una imagen más pequeña.');
+    }
+  });
+}
+function clearLogo() {
+  db.settings.logoBase64 = '';
+  save();
+  document.getElementById('logo-preview').style.display = 'none';
+  document.getElementById('logo-clear-btn').style.display = 'none';
+  document.getElementById('logo-file').value = '';
+}
+function showLogoPreview(src) {
+  document.getElementById('logo-img').src = src;
+  document.getElementById('logo-preview').style.display = 'block';
+  document.getElementById('logo-clear-btn').style.display = '';
+}
+
+// SETTINGS
+function loadSettings() {
+  const s = db.settings;
+  document.getElementById('cfg-clinicName').value  = s.clinicName  || '';
+  document.getElementById('cfg-brandName').value   = s.brandName   || '';
+  document.getElementById('cfg-rut').value         = s.rut         || '';
+  document.getElementById('cfg-countryCode').value = s.countryCode || '56';
+  document.getElementById('cfg-vetPhone').value    = s.vetPhone    || '';
+  document.getElementById('cfg-vetEmail').value    = s.vetEmail    || '';
+  document.getElementById('cfg-vetAddress').value  = s.vetAddress  || '';
+  document.getElementById('cfg-reminderDays').value= s.reminderDays|| 30;
+  if (s.signatureBase64) showSignaturePreview(s.signatureBase64);
+  if (s.logoBase64) showLogoPreview(s.logoBase64);
+  renderServicesSettings();
+}
+
+function saveSettings() {
+  const s = db.settings;
+  s.clinicName  = document.getElementById('cfg-clinicName').value.trim()  || s.clinicName;
+  s.brandName   = document.getElementById('cfg-brandName').value.trim();
+  s.rut         = document.getElementById('cfg-rut').value.trim();
+  s.countryCode = document.getElementById('cfg-countryCode').value.trim() || '56';
+  s.vetPhone    = document.getElementById('cfg-vetPhone').value.trim();
+  s.vetEmail    = document.getElementById('cfg-vetEmail').value.trim();
+  s.vetAddress  = document.getElementById('cfg-vetAddress').value.trim();
+  s.reminderDays= parseInt(document.getElementById('cfg-reminderDays').value) || 30;
+  save();
+  document.getElementById('clinicName').textContent = s.clinicName;
+  alert('Configuración general guardada.');
+}
+
+// SERVICES
+function renderServicesSettings() {
+  const svc = db.settings.services;
+  if (!svc) return;
+
+  // Simples
+  const elS = document.getElementById('svcList-simples');
+  if (elS) {
+    elS.innerHTML = (svc.simples || []).map((s, i) => `
+      <div class="svc-row svc-row-profit" data-type="simple" data-idx="${i}">
+        <input type="text" value="${s.name}" placeholder="Nombre del servicio" style="font-size:.85rem">
+        <input type="number" value="${s.price}" min="0" step="100" placeholder="0" style="font-size:.85rem">
+        <div class="profit-pct-wrap"><input type="number" value="${s.profitPct ?? ''}" min="0" max="999" step="1" placeholder="0" style="font-size:.85rem" title="Porcentaje de ganancia"></div>
+        <button class="btn btn-dan btn-xs btn-icon" onclick="deleteSimpleService(${i})"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    `).join('') || '<div style="font-size:.82rem;color:var(--mut);padding:6px 0">Sin servicios.</div>';
+  }
+
+  // Vaccines (fully editable)
+  const elV = document.getElementById('svcList-vaccines');
+  if (elV) {
+    elV.innerHTML = (svc.vaccines || []).length === 0
+      ? '<div style="font-size:.82rem;color:var(--mut);padding:6px 0">Sin vacunas. Usa el botón + Agregar.</div>'
+      : (svc.vaccines || []).map((v, i) => `
+          <div class="svc-row svc-row-profit" data-type="vaccine" data-idx="${i}">
+            <input type="text" value="${v.name}" placeholder="Nombre de la vacuna" style="font-size:.85rem">
+            <input type="number" value="${v.price}" min="0" step="100" placeholder="0" style="font-size:.85rem">
+            <div class="profit-pct-wrap"><input type="number" value="${v.profitPct ?? ''}" min="0" max="999" step="1" placeholder="0" style="font-size:.85rem" title="Porcentaje de ganancia"></div>
+            <button class="btn btn-dan btn-xs btn-icon" onclick="deleteVaccineService(${i})"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join('');
+  }
+
+  // Pharmas
+  const elP = document.getElementById('svcList-pharmas');
+  if (elP) {
+    elP.innerHTML = (svc.pharmas || []).length === 0
+      ? '<div style="font-size:.82rem;color:var(--mut);padding:6px 0">Sin fármacos. Usa el botón + Agregar.</div>'
+      : (svc.pharmas || []).map((p, i) => `
+          <div class="svc-row svc-row-profit" data-type="pharma" data-idx="${i}">
+            <input type="text" value="${p.name}" placeholder="Nombre del fármaco" style="font-size:.85rem">
+            <input type="number" value="${p.price}" min="0" step="100" placeholder="0" style="font-size:.85rem">
+            <div class="profit-pct-wrap"><input type="number" value="${p.profitPct ?? ''}" min="0" max="999" step="1" placeholder="0" style="font-size:.85rem" title="Porcentaje de ganancia"></div>
+            <button class="btn btn-dan btn-xs btn-icon" onclick="deletePharmaService(${i})"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join('');
+  }
+
+  // Kilometraje
+  const elK = document.getElementById('svcList-kms');
+  if (elK) {
+    elK.innerHTML = (svc.kms || []).length === 0
+      ? '<div style="font-size:.82rem;color:var(--mut);padding:6px 0">Sin tramos. Usa el botón + Agregar.</div>'
+      : (svc.kms || []).map((k, i) => `
+          <div class="svc-row" data-type="km" data-idx="${i}">
+            <input type="text" value="${k.name}" placeholder="Ej: Hasta 10 km" style="font-size:.85rem">
+            <input type="number" value="${k.price}" min="0" step="100" placeholder="0" style="font-size:.85rem">
+            <button class="btn btn-dan btn-xs btn-icon" onclick="deleteKmService(${i})"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join('');
+  }
+}
+
+function addServiceRow() { addSimpleRow(); }
+
+function addSimpleRow() {
+  if (!db.settings.services.simples) db.settings.services.simples = [];
+  db.settings.services.simples.push({ id: uid(), name: '', price: 0 });
+  renderServicesSettings();
+  setTimeout(() => {
+    const rows = document.querySelectorAll('#svcList-simples .svc-row');
+    if (rows.length) rows[rows.length-1].querySelector('input[type="text"]')?.focus();
+  }, 50);
+}
+
+function addVaccineServiceRow() {
+  if (!db.settings.services.vaccines) db.settings.services.vaccines = [];
+  db.settings.services.vaccines.push({ name: '', price: 0 });
+  renderServicesSettings();
+  setTimeout(() => {
+    const rows = document.querySelectorAll('#svcList-vaccines .svc-row');
+    if (rows.length) rows[rows.length-1].querySelector('input[type="text"]')?.focus();
+  }, 50);
+}
+
+function addPharmaRow() {
+  if (!db.settings.services.pharmas) db.settings.services.pharmas = [];
+  db.settings.services.pharmas.push({ id: uid(), name: '', price: 0 });
+  renderServicesSettings();
+  setTimeout(() => {
+    const rows = document.querySelectorAll('#svcList-pharmas .svc-row');
+    if (rows.length) rows[rows.length-1].querySelector('input[type="text"]')?.focus();
+  }, 50);
+}
+
+function deleteSimpleService(idx) {
+  db.settings.services.simples.splice(idx, 1);
+  save(); renderServicesSettings();
+}
+
+function deleteVaccineService(idx) {
+  db.settings.services.vaccines.splice(idx, 1);
+  save(); renderServicesSettings();
+}
+
+function deletePharmaService(idx) {
+  db.settings.services.pharmas.splice(idx, 1);
+  save(); renderServicesSettings();
+}
+
+function addKmRow() {
+  if (!db.settings.services.kms) db.settings.services.kms = [];
+  db.settings.services.kms.push({ id: uid(), name: '', price: 0 });
+  renderServicesSettings();
+  setTimeout(() => {
+    const rows = document.querySelectorAll('#svcList-kms .svc-row');
+    if (rows.length) rows[rows.length-1].querySelector('input[type="text"]')?.focus();
+  }, 50);
+}
+
+function deleteKmService(idx) {
+  db.settings.services.kms.splice(idx, 1);
+  save(); renderServicesSettings();
+}
+
+function deleteService(idx) { deleteSimpleService(idx); }
+
+function saveServices() {
+  const svc = db.settings.services;
+  // Simples
+  svc.simples = [];
+  document.querySelectorAll('#svcList-simples .svc-row').forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    const name = inputs[0]?.value.trim();
+    if (name) svc.simples.push({ id: uid(), name, price: parseFloat(inputs[1]?.value) || 0, profitPct: parseFloat(inputs[2]?.value) || 0 });
+  });
+  // Vaccines (name + price, both editable)
+  svc.vaccines = [];
+  document.querySelectorAll('#svcList-vaccines .svc-row').forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    const name = inputs[0]?.value.trim();
+    if (name) svc.vaccines.push({ name, price: parseFloat(inputs[1]?.value) || 0, profitPct: parseFloat(inputs[2]?.value) || 0 });
+  });
+  // Pharmas
+  svc.pharmas = [];
+  document.querySelectorAll('#svcList-pharmas .svc-row').forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    const name = inputs[0]?.value.trim();
+    if (name) svc.pharmas.push({ id: uid(), name, price: parseFloat(inputs[1]?.value) || 0, profitPct: parseFloat(inputs[2]?.value) || 0 });
+  });
+  // Kilometraje
+  svc.kms = [];
+  document.querySelectorAll('#svcList-kms .svc-row').forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    const name = inputs[0]?.value.trim();
+    if (name) svc.kms.push({ id: uid(), name, price: parseFloat(inputs[1]?.value) || 0 });
+  });
+  save();
+  renderServicesSettings();
+  alert('Servicios guardados correctamente.');
+}
+
+// BACKUP / RESTORE
+function exportDB() {
+  const json = JSON.stringify(db, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'vetcrm-respaldo-' + today() + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  document.getElementById('backupMsg').innerHTML = '<span style="color:var(--grn)"><i class="fa-solid fa-circle-check"></i> Respaldo descargado correctamente.</span>';
+}
+
+function importDB(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.owners || !data.settings) throw new Error('Formato inválido');
+      if (!confirm(`¿Cargar este respaldo? Se reemplazarán todos los datos actuales (${data.owners.length} propietarios).`)) {
+        event.target.value = '';
+        return;
+      }
+      if (!data.settings.services) data.settings.services = defaultServices();
+      if (!data.dismissedAlerts) data.dismissedAlerts = [];
+      db = data;
+      save();
+      document.getElementById('backupMsg').innerHTML = '<span style="color:var(--grn)"><i class="fa-solid fa-circle-check"></i> Respaldo cargado. Se importaron ' + db.owners.length + ' propietarios.</span>';
+      document.getElementById('clinicName').textContent = db.settings.clinicName;
+      loadSettings();
+    } catch(err) {
+      document.getElementById('backupMsg').innerHTML = '<span style="color:var(--red)"><i class="fa-solid fa-circle-xmark"></i> Error: el archivo no es un respaldo válido.</span>';
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function renderDashboardBadge() {
+  const alerts30 = getAlerts(30);
+  document.getElementById('alertBadge').style.display = alerts30.length > 0 ? '' : 'none';
+  document.getElementById('alertCount').textContent = alerts30.length;
+}
+
+// Close on overlay click
+document.querySelectorAll('.overlay').forEach(ov => {
+  ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); });
+});
+
+// ========== INIT ==========
+async function startApp() {
+  // 1. Carga local primero (instantáneo, permite arrancar sin red)
+  initDB();
+
+  // 2. Descarga datos desde Supabase Storage
+  if (sbClient) {
+    setSyncStatus('syncing');
+    try {
+      const { data: fileBlob, error } = await sbClient.storage
+        .from('vetcrm')
+        .download('data.json');
+
+      if (!error && fileBlob) {
+        const remote = JSON.parse(await fileBlob.text());
+        if (!remote.settings.services || Array.isArray(remote.settings.services)) {
+          remote.settings.services = defaultServices();
+        } else {
+          if (!remote.settings.services.kms) remote.settings.services.kms = defaultServices().kms;
+        }
+        if (!remote.dismissedAlerts) remote.dismissedAlerts = [];
+        db = remote;
+      }
+      setSyncStatus('ok');
+    } catch(e) {
+      setSyncStatus('error');
+    }
+  } else {
+    setSyncStatus('local');
+  }
+
+  document.getElementById('clinicName').textContent = db.settings.clinicName;
+  navigate('dashboard');
+}
+
+startApp();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
